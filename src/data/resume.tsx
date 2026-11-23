@@ -42,7 +42,7 @@ export const DATA = {
     social: {
       GitHub: {
         name: "GitHub",
-        url: "https://github.com/NeelContractor",
+        url: "https://github.com/theneelbuilds",
         icon: Icons.github,
         navbar: true,
       },
@@ -55,7 +55,7 @@ export const DATA = {
       },
       X: {
         name: "X",
-        url: "https://x.com/NeelContractor1",
+        url: "https://x.com/theneelbuilds",
         icon: Icons.x,
 
         navbar: true,
