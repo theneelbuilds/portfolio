@@ -117,7 +117,7 @@
 - Switch models/providers, see a shared conversation.
 - No signup, no Google account, no payment.
 
-**Demo approach:** deploy a **separate** instance at `routerai-demo.vercel.app` with:
+**Demo approach:** deploy a **separate** instance at `neelcontractor-routerai.vercel.app` with:
 - Guest/anonymous sessions (no OAuth), ephemeral chat rows, cleared on refresh/TTL.
 - 2–3 allowlisted free/cheap models; server-side OpenRouter key.
 - Per-IP and global daily caps; Turnstile on first message; no uploads; no sharing; no Stripe; no email.
@@ -150,7 +150,7 @@ Interviewer browser
 
 ```
 Interviewer browser
-├── portfolio /lab  ──link──►  routerai-demo.vercel.app
+├── portfolio /lab  ──link──►  neelcontractor-routerai.vercel.app
 │                               └── guest chat, free models, daily cap
 └── (prefer a new tab; iframe only if needed)
 ```
@@ -159,7 +159,7 @@ Interviewer browser
 
 ```
 Interviewer browser
-└── portfolio /lab/neuralcode/live  ──iframe──►  neel-lab.vercel.app
+└── portfolio /lab/neuralcode/live  ──iframe──►  neelcontractor-lab.vercel.app
                                                    └── lab API
                                                          ├── Turnstile + invite code
                                                          ├── rate limit + spend breaker
@@ -177,7 +177,7 @@ Interviewer browser
 | Boundary | Rule |
 |---|---|
 | Portfolio → `/lab` (Phase 1) | Same origin is acceptable **only because nothing executes server-side and no secret exists there**. Pyodide runs inside a sandboxed iframe with an opaque origin. |
-| Portfolio → lab (Phase 3) | Iframe only. Lab is a **different origin** (`neel-lab.vercel.app` or `lab.<domain>`). No shared cookies/localStorage. |
+| Portfolio → lab (Phase 3) | Iframe only. Lab is a **different origin** (`neelcontractor-lab.vercel.app` or `lab.<domain>`). No shared cookies/localStorage. |
 | Browser → lab API | Same-origin to lab. Turnstile + invite code + rate limit + Zod validation. No secrets in responses. |
 | Lab API → sandbox | One-time signed token, server-to-server. Sandbox never reaches the public internet. |
 | Sandbox → model API | Egress only through an allowlisted proxy; no user-supplied URLs. |
@@ -185,7 +185,7 @@ Interviewer browser
 
 ### Why a separate origin (later)
 
-If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be able to read the portfolio's cookies, localStorage, or DOM. `neel-lab.vercel.app` (or `lab.<domain>`) + `frame-ancestors` is the cheapest strong boundary. Phase 1 does not need it because it has no server execution and no secrets.
+If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be able to read the portfolio's cookies, localStorage, or DOM. `neelcontractor-lab.vercel.app` (or `lab.<domain>`) + `frame-ancestors` is the cheapest strong boundary. Phase 1 does not need it because it has no server execution and no secrets.
 
 ---
 
@@ -245,13 +245,15 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 | Decision | Choice | Why |
 |---|---|---|
 | Portfolio host | Existing Vercel Hobby project | Already deployed, $0 |
-| Static demo URL | `<current-portfolio>.vercel.app/lab` | No new deployment; no server execution, no secrets |
-| Separate-origin URL (only when a live sandbox exists) | `neel-lab.vercel.app` (second free Vercel project) | Different origin at $0; no DNS purchase |
-| RouterAI demo URL | `routerai-demo.vercel.app` (separate free project) | Isolates auth, DB, and model key from the portfolio |
-| Custom domain | **Not required.** If one is bought later: `lab.<domain>` and `routerai-demo.<domain>` | Avoid recurring cost now |
+| Static demo URL | `neelcontractor.vercel.app/lab` | No new deployment; no server execution, no secrets |
+| Separate-origin URL (only when a live sandbox exists) | `neelcontractor-lab.vercel.app` (second free Vercel project) | Different origin at $0; no DNS purchase |
+| RouterAI demo URL | `neelcontractor-routerai.vercel.app` (separate free project) | Isolates auth, DB, and model key from the portfolio |
+| Custom domain | **Not required.** If one is bought later: `lab.<domain>` and `routerai.<domain>` | Avoid recurring cost now |
 | Budget ceiling | **$0/month hard cap** | No paid APIs, no sandbox provider, no card |
 | Access | Static sims/replays public; live model/sandbox demos invite-only | Prevents abuse and denial-of-wallet |
 | BYOK | Disabled in v1 | Avoid key handling and support burden |
+
+**Why not `routerai.neelcontractor.vercel.app`?** Vercel owns `vercel.app`; you cannot create nested subdomains under it. Each Vercel project gets one `<project-name>.vercel.app`. Use a separate project name (e.g. `neelcontractor-routerai`), or buy a custom domain if you want true `routerai.<domain>` later.
 
 **$0 rules that follow from this:**
 
@@ -417,7 +419,7 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 - [ ] Disable uploads, sharing, Stripe, email, settings writes, and account deletion in demo mode.
 - [ ] Add a visible banner: "Guest demo — chats are ephemeral; don't paste secrets."
 - [ ] Add a health endpoint + spend log + circuit breaker.
-- [ ] Deploy to `routerai-demo.vercel.app` (or `routerai-demo.<domain>` later) with its own DB and env; no production data. Use Neon/Vercel Postgres free tier.
+- [ ] Deploy to `neelcontractor-routerai.vercel.app` (or `routerai.<domain>` later) with its own DB and env; no production data. Use Neon/Vercel Postgres free tier.
 - [ ] Link from the portfolio card; add `frame-ancestors` if embedding (prefer new tab).
 
 **Gate:** 20 consecutive guest chats work; kill switch stops new messages within 60s; no secret appears in the client bundle.
@@ -569,20 +571,21 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 
 ## Remaining questions (not blocking Stage 1)
 
-1. What is the exact current Vercel URL? (Used for the "back to portfolio" link and `frame-ancestors`.)
-2. Is the OpenRouter free-tier daily limit enough for invite-only RouterAI? If not, ship a scripted demo instead.
-3. Do you want a "Lab" link in the navbar, or only on project cards? (Recommend cards only until launch.)
-4. Should Time Vault get a demo at all? (Recommend defer.)
+1. Is the OpenRouter free-tier daily limit enough for invite-only RouterAI? If not, ship a scripted demo instead.
+2. Do you want a "Lab" link in the navbar, or only on project cards? (Recommend cards only until launch.)
+3. Should Time Vault get a demo at all? (Recommend defer.)
 
 ### Resolved
 
 | Date | Question | Decision |
 |---|---|---|
-| 2026-12-17 | Demo hostname | `/lab` on the existing Vercel project for static demos; `neel-lab.vercel.app` only for a future live sandbox |
+| 2026-12-17 | Demo hostname | `/lab` on the existing Vercel project for static demos; `neelcontractor-lab.vercel.app` only for a future live sandbox |
 | 2026-12-17 | Budget ceiling | **$0/month**, free tiers only, no card |
 | 2026-12-17 | Access model | Static demos public; live model/sandbox demos **invite-only** |
 | 2026-12-17 | BYOK | Not in v1 |
 | 2026-12-17 | RouterAI placement | Separate deployment, new tab (not embedded) |
+| 2026-12-17 | Portfolio URL | `https://neelcontractor.vercel.app/` |
+| 2026-12-17 | Nested `*.vercel.app` subdomain | **Not possible** — use a separate Vercel project name instead |
 
 ---
 
