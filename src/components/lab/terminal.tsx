@@ -144,10 +144,6 @@ export function Terminal({
       termRef.current = term;
       fitRef.current = fit;
       setReady(true);
-
-      if (isInteractive && lines.length === 0) {
-        term.write(prompt);
-      }
     }
 
     setup();
@@ -160,8 +156,7 @@ export function Terminal({
       termRef.current = null;
       fitRef.current = null;
     };
-    // The terminal is created once; interactive props are handled below.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // The terminal is created once; prop changes are handled by the effects below.
   }, []);
 
   useEffect(() => {
@@ -197,9 +192,6 @@ export function Terminal({
       writtenCountRef.current = 0;
       term.reset();
       term.options.theme = resolvedTheme === "dark" ? DARK_THEME : LIGHT_THEME;
-      if (isInteractive && lines.length === 0) {
-        term.write(prompt);
-      }
     }
 
     let index = writtenCountRef.current;
@@ -239,7 +231,7 @@ export function Terminal({
       cancelled = true;
       for (const timer of timers) window.clearTimeout(timer);
     };
-  }, [lines, ready, animate, animationDelayMs, resetKey, isInteractive, prompt, resolvedTheme]);
+  }, [lines, ready, animate, animationDelayMs, resetKey, resolvedTheme]);
 
   async function handleCopy() {
     const text = lines.map((line) => stripAnsi(line.text)).join("\n");
