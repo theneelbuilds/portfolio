@@ -275,20 +275,20 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 **Risk:** none (static routes only).
 **Files:** `src/app/lab/page.tsx`, `src/app/lab/layout.tsx`, `src/data/lab.ts`, `src/components/lab/*`, `src/components/project-card.tsx`, `src/components/section/projects-section.tsx`
 
-- [ ] Add `src/data/lab.ts` with one entry per project: slug, title, status (`live` / `simulation` / `replay` / `coming soon`), runtime, safety note, GitHub URL, demo URL.
-- [ ] Add `/lab` index page with a card per project and a one-line "what to try".
-- [ ] Add a **Try it** button to `ProjectCard` when a demo exists; keep the GitHub link as secondary.
-- [ ] Add a status badge (`Live`, `Simulation`, `Replay`, `Coming soon`) so nothing is misleading.
-- [ ] Add a `/lab/[slug]` placeholder route with a "coming soon" state.
-- [ ] Add `robots: noindex` to placeholder routes until launch.
-- [ ] Add a "Run it locally" fallback block with copy-paste commands from the README.
+- [x] Add `src/data/lab.ts` with one entry per project: slug, title, status (`live` / `simulation` / `replay` / `coming soon`), runtime, safety note, GitHub URL, demo URL.
+- [x] Add `/lab` index page with a card per project and a one-line "what to try".
+- [x] Add a **Try it** button to `ProjectCard` when a demo exists; keep the GitHub link as secondary.
+- [x] Add a status badge (`Live`, `Simulation`, `Replay`, `Coming soon`) so nothing is misleading.
+- [x] Add a `/lab/[slug]` placeholder route with a "coming soon" state.
+- [x] Add `robots: noindex` to placeholder routes until launch.
+- [x] Add a "Run it locally" fallback block with copy-paste commands from the README.
 
-**Gate:** every project card has a clear next action; no broken links; build passes.
+**Gate:** ✅ every project card has a clear next action; no broken links; `tsc`, `eslint`, and `next build --webpack` pass.
 **Commits:**
-1. `feat(lab): add demo registry and lab index`
-2. `feat(projects): add try-it CTA and demo status badges`
-3. `feat(lab): add per-project placeholder routes`
-4. `docs(lab): add local-run fallback for each project`
+1. `2e2fe93` `feat(lab): add demo registry and lab index`
+2. `f3c96c7` `feat(projects): add try-it CTA and demo status badges`
+3. `b4ea6d6` `feat(lab): add per-project placeholder routes`
+4. `docs(lab): mark Stage 1 complete and add local-run notes`
 
 ---
 
@@ -594,7 +594,7 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 | Stage | Status | Gate |
 |---|---|---|
 | 0 — Decisions | ✅ locked | $0 budget, `/lab` on portfolio, live demos invite-only |
-| 1 — Lab shell | ⬜ not started | cards link to demos |
+| 1 — Lab shell | ✅ done | `/lab`, card CTAs, placeholder pages, local-run blocks |
 | 2 — UI kit | ⬜ not started | a11y + parity |
 | 3 — NeuralCode replay/sim | ⬜ not started | 3-min scenario |
 | 4 — RLM playground | ⬜ not started | trace + budget meters |
