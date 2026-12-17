@@ -2,7 +2,7 @@
 
 > **Goal:** an interviewer can try every project from the portfolio in under 60 seconds — no clone, no `uv sync`, no Docker, no API key, no trust in my laptop.
 
-- **Status:** planning (audit done, nothing built yet)
+- **Status:** planning (audit + decisions done, nothing built yet)
 - **Owner:** Neel
 - **Last updated:** 2026-12-17
 - **Repo:** `theneelbuilds/portfolio` (Next.js 16, App Router, static today)
@@ -117,7 +117,7 @@
 - Switch models/providers, see a shared conversation.
 - No signup, no Google account, no payment.
 
-**Demo approach:** deploy a **separate** instance at `routerai-demo.<domain>` with:
+**Demo approach:** deploy a **separate** instance at `routerai-demo.vercel.app` with:
 - Guest/anonymous sessions (no OAuth), ephemeral chat rows, cleared on refresh/TTL.
 - 2–3 allowlisted free/cheap models; server-side OpenRouter key.
 - Per-IP and global daily caps; Turnstile on first message; no uploads; no sharing; no Stripe; no email.
@@ -135,42 +135,57 @@ Solana + Anchor backend, separate Next.js frontend. Needs a wallet and devnet. N
 
 ## Target architecture
 
+**Phase 1 — $0, Stages 1–5 (static + browser-only):**
+
 ```
 Interviewer browser
-│
-├── portfolio (Vercel, static)
-│     └── <iframe sandbox="allow-scripts allow-forms">  ──►  lab.<domain>  (separate origin)
-│                                                             ├── /neuralcode   replay + simulated terminal
-│                                                             ├── /rlm          trace player / Pyodide
-│                                                             └── /always-on    control-room simulator
-│
-├── routerai-demo.<domain>  (separate deployment, guest mode, capped)
-│
-└── lab API (Vercel route handlers)
-      ├── Turnstile verify
-      ├── IP + global rate limit (Upstash)
-      ├── spend circuit breaker
-      └── signed, short-lived session token
-              │
-              ▼
-      sandbox orchestrator (E2B / Daytona / Fly Machines / Modal)
-              └── microVM: NeuralCode + PTY, no egress, non-root,
-                  read-only rootfs, 10-min TTL, destroyed after use
+└── portfolio (existing Vercel Hobby project)
+      └── /lab
+            ├── /neuralcode   replay + simulated terminal (no execution)
+            ├── /rlm          trace player + sandboxed Pyodide iframe
+            └── /always-on    control-room simulator
+```
+
+**Phase 2 — $0, Stage 6 (separate deployment):**
+
+```
+Interviewer browser
+├── portfolio /lab  ──link──►  routerai-demo.vercel.app
+│                               └── guest chat, free models, daily cap
+└── (prefer a new tab; iframe only if needed)
+```
+
+**Phase 3 — deferred, Stage 7 (separate origin + real sandbox):**
+
+```
+Interviewer browser
+└── portfolio /lab/neuralcode/live  ──iframe──►  neel-lab.vercel.app
+                                                   └── lab API
+                                                         ├── Turnstile + invite code
+                                                         ├── rate limit + spend breaker
+                                                         └── one-time session token
+                                                               │
+                                                               ▼
+                                                   sandbox orchestrator (free credits only)
+                                                         └── microVM: NeuralCode + PTY,
+                                                             no egress, non-root,
+                                                             10-min TTL, destroyed after use
 ```
 
 ### Trust boundaries
 
 | Boundary | Rule |
 |---|---|
-| Portfolio → lab | Iframe only. Lab is a **different origin**. No shared cookies/localStorage. |
-| Browser → lab API | Same-origin to lab. Turnstile + rate limit + Zod validation. No secrets in responses. |
+| Portfolio → `/lab` (Phase 1) | Same origin is acceptable **only because nothing executes server-side and no secret exists there**. Pyodide runs inside a sandboxed iframe with an opaque origin. |
+| Portfolio → lab (Phase 3) | Iframe only. Lab is a **different origin** (`neel-lab.vercel.app` or `lab.<domain>`). No shared cookies/localStorage. |
+| Browser → lab API | Same-origin to lab. Turnstile + invite code + rate limit + Zod validation. No secrets in responses. |
 | Lab API → sandbox | One-time signed token, server-to-server. Sandbox never reaches the public internet. |
 | Sandbox → model API | Egress only through an allowlisted proxy; no user-supplied URLs. |
 | RouterAI demo → DB | Separate database. No real user data. Ephemeral rows. |
 
-### Why a separate origin
+### Why a separate origin (later)
 
-If a demo is ever XSS'd or an iframe sandbox is bypassed, it must not be able to read the portfolio's cookies, localStorage, or DOM. `lab.<domain>` + `frame-ancestors` is the cheapest strong boundary.
+If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be able to read the portfolio's cookies, localStorage, or DOM. `neel-lab.vercel.app` (or `lab.<domain>`) + `frame-ancestors` is the cheapest strong boundary. Phase 1 does not need it because it has no server execution and no secrets.
 
 ---
 
@@ -217,13 +232,33 @@ If a demo is ever XSS'd or an iframe sandbox is bypassed, it must not be able to
 **Files:** `docs/demos/ADR.md`, `.env.example`, `CHECKLIST.md`
 
 - [x] Read all project READMEs and classify each repo (done in this file).
-- [ ] Pick the demo domain (`lab.<domain>` or `demos.<domain>`) and whether it is a separate Vercel project.
-- [ ] Set a monthly budget: sandbox $, model $, Redis $, monitoring $. Write the number here: `$____/month`.
-- [ ] Decide public vs invite-only for Stage 7 (real sandbox). Default: **invite-only**.
-- [ ] Decide whether BYOK (user's own API key) is allowed. Default: **no** for v1.
+- [x] Pick the demo URL strategy (see **Locked decisions** below).
+- [x] Set the monthly budget ceiling: **$0/month** (no card on file; free tiers only).
+- [x] Decide public vs invite-only: **static demos public, anything live/paid invite-only**.
+- [x] Decide BYOK: **not in v1** (no user API keys).
 - [ ] Write the one-page threat model + acceptable-use notice.
 - [ ] Add `.env.example` with every variable name and no values.
 - [ ] Add a `DEMOS_ENABLED=false` flag and document the kill switch.
+
+### Locked decisions (2026-12-17)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Portfolio host | Existing Vercel Hobby project | Already deployed, $0 |
+| Static demo URL | `<current-portfolio>.vercel.app/lab` | No new deployment; no server execution, no secrets |
+| Separate-origin URL (only when a live sandbox exists) | `neel-lab.vercel.app` (second free Vercel project) | Different origin at $0; no DNS purchase |
+| RouterAI demo URL | `routerai-demo.vercel.app` (separate free project) | Isolates auth, DB, and model key from the portfolio |
+| Custom domain | **Not required.** If one is bought later: `lab.<domain>` and `routerai-demo.<domain>` | Avoid recurring cost now |
+| Budget ceiling | **$0/month hard cap** | No paid APIs, no sandbox provider, no card |
+| Access | Static sims/replays public; live model/sandbox demos invite-only | Prevents abuse and denial-of-wallet |
+| BYOK | Disabled in v1 | Avoid key handling and support burden |
+
+**$0 rules that follow from this:**
+
+- No server-side LLM calls in Stages 1–5. Use replays, deterministic mocks, and browser-only Pyodide.
+- Stage 6 (RouterAI) uses OpenRouter **free** models only, with a daily cap. Free-tier limits are shared per account (currently ~50 requests/day unless credits are purchased — verify before launch). If that is too low, ship a scripted demo instead.
+- Stage 7 (real sandbox) is **deferred** until either (a) a provider's free credits cover it, or (b) a paid ceiling is explicitly approved. Do not attach a card for it now.
+- Vercel Hobby has monthly caps and may pause rather than bill. Keep the project personal/non-commercial.
 
 **Gate:** domain, budget, and public/invite decision written down.
 **Commits:**
@@ -382,7 +417,7 @@ If a demo is ever XSS'd or an iframe sandbox is bypassed, it must not be able to
 - [ ] Disable uploads, sharing, Stripe, email, settings writes, and account deletion in demo mode.
 - [ ] Add a visible banner: "Guest demo — chats are ephemeral; don't paste secrets."
 - [ ] Add a health endpoint + spend log + circuit breaker.
-- [ ] Deploy to `routerai-demo.<domain>` with its own DB and env; no production data.
+- [ ] Deploy to `routerai-demo.vercel.app` (or `routerai-demo.<domain>` later) with its own DB and env; no production data. Use Neon/Vercel Postgres free tier.
 - [ ] Link from the portfolio card; add `frame-ancestors` if embedding (prefer new tab).
 
 **Gate:** 20 consecutive guest chats work; kill switch stops new messages within 60s; no secret appears in the client bundle.
@@ -399,10 +434,12 @@ If a demo is ever XSS'd or an iframe sandbox is bypassed, it must not be able to
 
 ## Stage 7 — Real NeuralCode sandbox (invite-only, flagged)
 
+**Status:** **deferred under the $0 ceiling.** The Stage 3 simulation is the public demo. Start this stage only when a provider's free credits cover the image, or when a paid ceiling is explicitly approved.
 **Goal:** let a interviewer run the actual harness on a disposable microVM.
 **Risk:** **high** — do not ship without the Stage 8 security review.
 **Files:** `sandbox/` (new service), `src/app/api/lab/session/*`, `src/app/lab/neuralcode/live/*`
 
+- [ ] Confirm free-credit coverage or an approved paid ceiling **before writing code**.
 - [ ] Build a minimal image: Python 3.14, `uv`, NeuralCode, a toy repo with a failing test, non-root user.
 - [ ] Pin the base image by digest; no secrets in the image; read-only rootfs; `/workspace` tmpfs.
 - [ ] Add a PTY server inside the sandbox that exposes one WebSocket, authenticated by a one-time token.
@@ -506,33 +543,46 @@ If a demo is ever XSS'd or an iframe sandbox is bypassed, it must not be able to
 
 ---
 
-## Budget sketch (verify before Stage 0 sign-off)
+## Budget — $0/month plan
 
-| Item | Assumption | Est. monthly |
+| Item | $0 choice | Cost |
 |---|---|---|
-| Vercel (portfolio + lab) | Hobby/Pro | $0–20 |
-| Upstash Redis | Rate limits | $0–10 |
-| Cloudflare Turnstile | Free | $0 |
-| Sentry | Free tier | $0 |
-| Sandbox (E2B/Daytona/Fly) | ~100 sessions × 10 min | $10–40 |
-| Model tokens (NeuralCode + RouterAI) | capped | $10–30 |
-| Domain / DNS | existing | $0 |
-| **Total** | | **~$20–100/mo** |
+| Portfolio + `/lab` | Existing Vercel Hobby project | $0 |
+| RouterAI demo host | Second Vercel Hobby project | $0 |
+| Postgres (RouterAI) | Neon free tier or Vercel Postgres free tier | $0 |
+| Redis / rate limits | Upstash free tier | $0 |
+| Turnstile | Cloudflare free tier | $0 |
+| Error tracking | Sentry free tier (or Vercel logs) | $0 |
+| Models | OpenRouter free models only, daily cap | $0 |
+| Sandbox (Stage 7) | Deferred; free credits only | $0 |
+| Domain / DNS | `*.vercel.app` | $0 |
+| **Total** | | **$0/mo** |
 
-Set a hard global cap **below** the monthly budget and alert at 50/80/100%.
+**Rules:**
+
+- Do not attach a credit card to any demo service.
+- Set the OpenRouter daily cap to the free-tier limit and show a friendly "demo paused" message when it is hit.
+- Vercel Hobby caps usage and may pause the project; it does not auto-bill. Keep usage personal/non-commercial.
+- If a paid ceiling is ever approved, set a hard global cap **below** it and alert at 50/80/100%.
 
 ---
 
-## Open questions (answer before Stage 1)
+## Remaining questions (not blocking Stage 1)
 
-1. Which domain/subdomain should host the demos? (`lab.` vs `demos.`)
-2. Is a separate Vercel project acceptable, or must it live in this repo?
-3. Monthly budget ceiling?
-4. Public real sandbox, or invite-only? (Recommend invite-only.)
-5. Is BYOK acceptable for `my-fast-rlm`? (Recommend no for v1.)
-6. Should RouterAI be embedded or open in a new tab? (Recommend new tab.)
-7. Do you want a "Demo" link in the navbar, or only on project cards?
-8. Which project should ship first? (Recommend NeuralCode replay, then Always On simulator.)
+1. What is the exact current Vercel URL? (Used for the "back to portfolio" link and `frame-ancestors`.)
+2. Is the OpenRouter free-tier daily limit enough for invite-only RouterAI? If not, ship a scripted demo instead.
+3. Do you want a "Lab" link in the navbar, or only on project cards? (Recommend cards only until launch.)
+4. Should Time Vault get a demo at all? (Recommend defer.)
+
+### Resolved
+
+| Date | Question | Decision |
+|---|---|---|
+| 2026-12-17 | Demo hostname | `/lab` on the existing Vercel project for static demos; `neel-lab.vercel.app` only for a future live sandbox |
+| 2026-12-17 | Budget ceiling | **$0/month**, free tiers only, no card |
+| 2026-12-17 | Access model | Static demos public; live model/sandbox demos **invite-only** |
+| 2026-12-17 | BYOK | Not in v1 |
+| 2026-12-17 | RouterAI placement | Separate deployment, new tab (not embedded) |
 
 ---
 
@@ -540,7 +590,7 @@ Set a hard global cap **below** the monthly budget and alert at 50/80/100%.
 
 | Stage | Status | Gate |
 |---|---|---|
-| 0 — Decisions | 🟡 in progress | domain + budget + public/invite |
+| 0 — Decisions | ✅ locked | $0 budget, `/lab` on portfolio, live demos invite-only |
 | 1 — Lab shell | ⬜ not started | cards link to demos |
 | 2 — UI kit | ⬜ not started | a11y + parity |
 | 3 — NeuralCode replay/sim | ⬜ not started | 3-min scenario |
