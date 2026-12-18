@@ -457,6 +457,21 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 - The visitor brings their own model key (BYOK). `start.sh` prompts inside the terminal (`read -rs`) for a fixed provider + model and the key, then launches NeuralCode in `/workspace` with the toy repo. The portfolio page and Vercel API never receive the key. It does travel through E2B's HTTPS terminal path to reach the sandbox, so the visitor should use a throwaway key with a low spending cap and revoke it afterwards.
 - Closing the tab calls `POST /api/lab/session/end` via `navigator.sendBeacon`, but that is best-effort. A 2-minute E2B timeout with no heartbeat and a 10-minute hard cap guarantee deletion even if the close beacon never arrives.
 
+### Free no-payment alternatives (researched 2026-12-18)
+
+Before paying anything, evaluate no-card/browser-native options. Verify all pricing/limits at build time — these are young products and terms change.
+
+| Option | What it is | Free/no-card terms | Fit for live NeuralCode |
+|---|---|---|---|
+| **WebTerm** (`webterm.app`) | Browser Linux **simulator** for learning commands | Free, no signup | ❌ Virtual FS only, no real Python/CLI/package install (same category as our replay/simulated terminal) |
+| **BrowserPod** (`browserpod.io`) | WASM microVM in the visitor's tab; embeddable npm library + xterm.js; no server compute | Runtime free for any use, no account/key; attribution required; **Python in preview, no native extension modules yet**; Edge Free 1,000 connected hours/mo with account | 🟡 Worth a PoC: zero compute cost, unlimited concurrency, no cleanup. Must verify NeuralCode runs on preview Python (uv/native wheels may not work) and model API is reachable via fetch/CORS or Edge Free |
+| **LinuxOnTab** (`linuxontab.com`) | Real Linux kernel in the tab (v86/Alpine, or 2.0 WASM preview); embeddable iframe with `postboot`; close tab destroys VM | Free, no signup; networking through third-party WISP relay | 🟡 Worth a PoC: real shell and xterm, but browser CPU/RAM heavy, Alpine Python/uv 3.14 setup uncertain, small relay sees egress |
+| **KilnVM** (`kilnvm.dev`) | Server microVM running a custom Dockerfile, embeddable terminal | Free forever: ~300 sessions/mo, 2 concurrent, 1 image, 2m idle / 5m max; **outbound internet blocked on Free**; Pro $49/mo for allowlists | ❌ Free tier can't call model APIs; Pro violates $0 rule |
+| Other early-stage credit providers (Prized, WBX, Spawn, Leap0, Mawio) | Small microVM APIs with one-time welcome credits | Mostly no-card credits or preview, finite and unvetted | ❌/🟡 Not reliable for recurring free public use; no proven embed/security; require separate review |
+| Codespaces / Cloud Shell / Play with Docker / Gitpod / Replit | Hosted dev environments or labs | Require login/account, persistent workspace, not per-visitor anonymous embed | ❌ Wrong threat model and UX |
+
+**Decision:** try **BrowserPod** first and **LinuxOnTab** second as no-payment proofs of concept (no signup/card). If neither can run the real NeuralCode CLI + toy repo + BYOK model call reliably, keep the Stage 3 replay and defer the live terminal. E2B remains only if its signup needs no card at all.
+
 ### Checklist
 
 - [ ] Create/confirm an E2B Hobby account **only if signup requires no card and no payment**. If asked for the $5 card verification, stop and do not enter card details; stay on the replay (and only evaluate a no-card alternative after separate review). If the free account works, confirm current pricing, calculate expected sessions/credit, and document a stop threshold before writing code.
