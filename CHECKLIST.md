@@ -298,23 +298,26 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 **Risk:** none.
 **Files:** `src/components/lab/terminal.tsx`, `chat.tsx`, `trace.tsx`, `demo-frame.tsx`, `session-banner.tsx`, `error-boundary.tsx`, `src/lib/lab/*`
 
-- [ ] `DemoFrame`: header, status badge, "reset" button, "report a problem" link, GitHub link, expiry timer.
-- [ ] `SessionBanner`: "Ephemeral demo — don't paste secrets or personal data" + "Simulation" variant.
-- [ ] `Terminal`: xterm.js wrapper with read-only mode, typing animation, ANSI colors, copy button, mobile fallback.
-- [ ] `Chat`: message list, streaming cursor, code blocks, model badge, retry.
-- [ ] `TraceViewer`: collapsible steps, tool-call cards, token/$ counters, timeline scrubber.
-- [ ] `ApprovalPrompt`: keyboard-accessible Approve/Deny with a clear consequence line.
-- [ ] `ErrorBoundary` + friendly failure states (timeout, budget hit, disabled).
-- [ ] Keyboard/a11y pass: focus rings, `aria-live` for streaming, reduced motion.
-- [ ] Dark/light parity with the portfolio theme.
+- [x] `DemoFrame`: header, status badge, "reset" button, "report a problem" link, GitHub link, expiry timer.
+- [x] `SessionBanner`: "Ephemeral demo — don't paste secrets or personal data" + "Simulation" variant.
+- [x] `Terminal`: xterm.js wrapper with read-only mode, typing animation, ANSI colors, copy button, mobile fallback.
+- [x] `Chat`: message list, streaming cursor, code blocks, model badge, retry.
+- [x] `TraceViewer`: collapsible steps, tool-call cards, token/$ counters, timeline scrubber.
+- [x] `ApprovalPrompt`: keyboard-accessible Approve/Deny with a clear consequence line.
+- [x] `ErrorBoundary` + friendly failure states (timeout, budget hit, disabled).
+- [x] Keyboard/a11y pass: focus rings, `aria-live` for streaming, reduced motion.
+- [x] Dark/light parity with the portfolio theme.
 
-**Gate:** Storybook-less demo page renders every primitive; axe/Lighthouse a11y ≥ 95.
+**Preview:** `/lab/kit` (noindex) renders every primitive and variant, including a live error-boundary test.
+
+**Gate:** ✅ Storybook-less demo page renders every primitive; Lighthouse accessibility **100/100** on `/lab/kit`.
 **Commits:**
-1. `feat(lab): add demo frame and session banner`
-2. `feat(lab): add terminal component`
-3. `feat(lab): add chat and trace viewer primitives`
-4. `feat(lab): add approval prompt and error states`
-5. `fix(lab): accessibility and reduced-motion pass`
+1. `9ad8ed1` `feat(lab): add demo frame and session banner`
+2. `0ed893c` `feat(lab): add terminal component`
+3. `49294c7` `feat(lab): add chat and trace viewer primitives`
+4. `33dffa1` `feat(lab): add approval prompt and error states`
+5. `914e807` `feat(lab): add demo kit showcase page`
+6. `d988436` `fix(a11y): label icon-only navbar links`
 
 ---
 
@@ -595,7 +598,7 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 |---|---|---|
 | 0 — Decisions | ✅ locked | $0 budget, `/lab` on portfolio, live demos invite-only |
 | 1 — Lab shell | ✅ done | `/lab`, card CTAs, placeholder pages, local-run blocks |
-| 2 — UI kit | ⬜ not started | a11y + parity |
+| 2 — UI kit | ✅ done | `/lab/kit` renders all primitives; Lighthouse a11y 100 |
 | 3 — NeuralCode replay/sim | ⬜ not started | 3-min scenario |
 | 4 — RLM playground | ⬜ not started | trace + budget meters |
 | 5 — Always On simulator | ⬜ not started | 3 scenarios |
