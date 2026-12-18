@@ -1,11 +1,11 @@
 # Interactive Project Demos — Build Checklist
 
-> **Goal:** an interviewer can try every project from the portfolio in under 60 seconds — no clone, no `uv sync`, no Docker, no API key, no trust in my laptop.
+> **Goal:** an interviewer can try every project from the portfolio in under 60 seconds — no clone, no `uv sync`, no Docker, no trust in my laptop. Replays need no key; the live NeuralCode terminal takes the visitor's own throwaway API key inside the sandbox terminal.
 
-- **Status:** planning (audit + decisions done, nothing built yet)
+- **Status:** building (Stages 1–2 done; Stage 3 replay shipped; live NeuralCode terminal planned for `/lab/neuralcode`)
 - **Owner:** Neel
-- **Last updated:** 2026-12-17
-- **Repo:** `theneelbuilds/portfolio` (Next.js 16, App Router, static today)
+- **Last updated:** 2026-12-18
+- **Repo:** `theneelbuilds/portfolio` (Next.js 16, App Router)
 
 ---
 
@@ -24,7 +24,7 @@
 
 | # | Project | What it really is | Needs a custom UI? | Best demo format | Risk | Priority |
 |---|---------|-------------------|--------------------|------------------|------|----------|
-| 1 | **NeuralCode** | Terminal-first **coding agent harness** (Python + PTY + shell sandbox + tools + subagents) | **Yes — terminal** | Phase A: scripted terminal replay. Phase B: real microVM sandbox with a PTY | **High** (arbitrary shell) | **P0** |
+| 1 | **NeuralCode** | Terminal-first **coding agent harness** (Python + PTY + shell sandbox + tools + subagents) | **Yes — terminal** | Phase A: recorded replay. Phase B: real E2B microVM running ttyd/NeuralCode in a cross-origin xterm iframe | **High** (arbitrary shell) | **P0** |
 | 2 | **my-fast-rlm** | **RLM inference harness** — LLM writes Python in a REPL, spawns recursive subagents, budgets tokens/$ | **Yes — REPL + trace viewer** | Phase A: replay of a real JSONL run. Phase B: in-browser Pyodide + mock/BYOK model | Medium (code exec, but browser-isolatable) | **P1** |
 | 3 | **Always On Agent** | **Always-on agent harness / control plane** — inbox/outbox, cron, memory, approvals, secrets, Telegram, Docker | **Yes — control room** | In-browser simulation with a scripted agent + real state machine | Medium (no real bot/container) | **P1** |
 | 4 | **RouterAI** | Full-stack **AI chat app** (Next.js + tRPC + Prisma + Postgres + auth + Stripe) | No — it already has a UI | Separate hosted **guest demo** with caps, linked from the card | Medium (auth, DB, model spend) | **P2** |
@@ -57,9 +57,9 @@
 **Demo options:**
 - **A. Replay (safe, cheap, honest):** ship a recorded JSONL session; play it back with typing animation, pause/step, and annotations. Zero execution.
 - **B. Browser simulation (safe, interactive):** xterm.js + virtual filesystem + a deterministic "model" that follows a script. Approval prompts are real UI, commands are fake. Clearly labelled **Simulation**.
-- **C. Real sandbox (high value, high effort):** per-session microVM (E2B / Daytona / Fly Machines / Modal), prebuilt image, PTY, no egress, 10-minute TTL, server-side model key with a hard cap.
+- **C. Real sandbox (high value, high effort):** per-session E2B microVM from a pinned template: Python 3.14 + `uv` + NeuralCode + `ttyd` + a toy repo with a failing test. `/lab/neuralcode` embeds ttyd's xterm.js over HTTPS in a cross-origin iframe. Egress denies all except fixed model API domains; the visitor's BYOK key is typed inside the terminal via `read -rs` and never reaches Vercel; 2-minute heartbeat timeout + 10-minute hard cap; kill on close beacon or TTL.
 
-**Recommendation:** build **A + B** in Stage 3, then **C** behind a flag in Stage 7.
+**Recommendation:** ship **A** (replay) as the always-available fallback, then **C** (live E2B terminal) behind a flag in Stage 7. **B** (browser simulation) is optional and lower priority than the real CLI.
 
 ---
 
@@ -155,53 +155,53 @@ Interviewer browser
 └── (prefer a new tab; iframe only if needed)
 ```
 
-**Phase 3 — deferred, Stage 7 (separate origin + real sandbox):**
+**Phase 3 — planned, Stage 7 (live terminal iframe from E2B's own origin):**
 
 ```
 Interviewer browser
-└── portfolio /lab/neuralcode/live  ──iframe──►  neelcontractor-lab.vercel.app
-                                                   └── lab API
-                                                         ├── Turnstile + invite code
-                                                         ├── rate limit + spend breaker
-                                                         └── one-time session token
-                                                               │
-                                                               ▼
-                                                   sandbox orchestrator (free credits only)
-                                                         └── microVM: NeuralCode + PTY,
-                                                             no egress, non-root,
-                                                             10-min TTL, destroyed after use
+└── portfolio /lab/neuralcode  (replay by default; gated live panel)
+      ├── POST /api/lab/session ───► Vercel function (holds E2B_API_KEY only)
+      │                               creates sandbox, starts ttyd, returns URL + expiry
+      ├── heartbeat / end ────────► /api/lab/session/heartbeat, /end
+      └── iframe (cross-origin) ──► https://<port>-<sandbox>.e2b.app/<random-path>
+                                         └── ttyd (xterm.js) → start.sh → NeuralCode
+                                             ├── toy repo in /workspace
+                                             ├── BYOK prompt (`read -rs`) inside terminal
+                                             └── outbound: deny all except fixed model API domains
 ```
+
+No second Vercel project is required for the terminal itself: the interactive shell is served by the sandbox's own E2B origin, never the portfolio origin.
 
 ### Trust boundaries
 
 | Boundary | Rule |
 |---|---|
-| Portfolio → `/lab` (Phase 1) | Same origin is acceptable **only because nothing executes server-side and no secret exists there**. Pyodide runs inside a sandboxed iframe with an opaque origin. |
-| Portfolio → lab (Phase 3) | Iframe only. Lab is a **different origin** (`neelcontractor-lab.vercel.app` or `lab.<domain>`). No shared cookies/localStorage. |
-| Browser → lab API | Same-origin to lab. Turnstile + invite code + rate limit + Zod validation. No secrets in responses. |
-| Lab API → sandbox | One-time signed token, server-to-server. Sandbox never reaches the public internet. |
-| Sandbox → model API | Egress only through an allowlisted proxy; no user-supplied URLs. |
+| Portfolio → `/lab` (Phase 1) | Same origin is acceptable **only because nothing executes server-side and no secret exists there**. Replay text is sanitized; Pyodide (if used) runs in a sandboxed iframe with an opaque origin. |
+| Portfolio page → E2B terminal (Phase 3) | Cross-origin iframe from E2B's HTTPS origin. The shell and ttyd never run on the portfolio origin. `allow-same-origin` + `allow-scripts` is allowed only on the cross-origin E2B terminal, never on same-origin content. |
+| Browser → lab API | Same-origin to the portfolio. Turnstile + invite code + rate limit + Zod validation. Signed session token in an HttpOnly cookie or header. No Neel secrets in responses. |
+| Lab API → sandbox | E2B API key is server-side only. Server starts ttyd with an unguessable base path and one client. The server never receives the visitor's model key. |
+| Sandbox → model API | Default-deny egress; allowlist only fixed provider hostnames over HTTPS. No user-supplied base URLs. The visitor's BYOK key lives only in the sandbox terminal session, is never logged by our app, and dies with the VM. |
 | RouterAI demo → DB | Separate database. No real user data. Ephemeral rows. |
 
-### Why a separate origin (later)
+### Why the terminal is cross-origin
 
-If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be able to read the portfolio's cookies, localStorage, or DOM. `neelcontractor-lab.vercel.app` (or `lab.<domain>`) + `frame-ancestors` is the cheapest strong boundary. Phase 1 does not need it because it has no server execution and no secrets.
+If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be able to read the portfolio's cookies, localStorage, or DOM. Serving the terminal from E2B's origin gives that boundary without a second Vercel project: the portfolio origin only runs the gated session API and embeds the cross-origin iframe. If you later want the API itself on a separate host, `neelcontractor-lab.vercel.app` remains an option.
 
 ---
 
 ## Non-negotiable safety rules
 
-1. **No arbitrary code on the portfolio origin.** Ever.
-2. **Default-deny egress** from every sandbox. Allowlist only the model proxy.
-3. **No secrets in the browser.** Server keys live in env/secret manager, never in `NEXT_PUBLIC_*`.
+1. **No arbitrary code on the portfolio origin.** Ever. The live shell runs only inside an E2B microVM in a cross-origin iframe.
+2. **Default-deny egress** from every sandbox. Allowlist only fixed model API hostnames over HTTPS; never user-supplied base URLs.
+3. **No Neel secrets in the browser.** The visitor's BYOK model key is entered only inside the sandbox terminal, never sent to the portfolio page/API, and never logged by our app. Advise a throwaway key with a spending cap.
 4. **No user-supplied base URLs, repo URLs, or package names** on the server. SSRF is a feature request, not a bug.
-5. **Hard budgets:** per session, per IP, per day, global. Auto-disable on breach.
+5. **Hard budgets:** per session, per IP, per day, global. E2B credit meter with alerts; auto-disable on breach.
 6. **Ephemeral by default:** no chat persistence, no uploads, no cross-session state.
-7. **Iframe without `allow-same-origin` on the portfolio origin.** If the demo needs storage, it lives on its own origin.
-8. **Kill switch:** one env var (`DEMOS_ENABLED=false`) disables every demo route.
-9. **Validate and cap everything:** body size, message count, token count, runtime, file count.
-10. **Treat model output as hostile:** no `dangerouslySetInnerHTML`, no auto-run of tool calls, sanitize markdown.
-11. **Redact logs:** never log prompts/keys verbatim; hash IPs; 24-hour retention max.
+7. **Never use `allow-same-origin` with `allow-scripts` on same-origin content.** The E2B terminal is cross-origin and may use both; it is never served from the portfolio origin.
+8. **Kill switch + TTL:** `DEMOS_ENABLED=false` blocks new sessions and a script kills running sandboxes. Close beacons are best-effort; heartbeat timeout and hard cap guarantee deletion.
+9. **Validate and cap everything:** body size, message count, token count, runtime, file count, output size.
+10. **Treat model output as hostile:** no `dangerouslySetInnerHTML`, no auto-run of tool calls, sanitize markdown, strip terminal escape sequences from replay text.
+11. **Redact logs:** never log API keys, prompts, terminal URLs/tokens or full IPs; hash IPs; 24-hour retention max.
 12. **Human approval for deploys and spend-limit changes.** No auto-deploy of sandbox images from `main`.
 
 ---
@@ -212,12 +212,13 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 |---|---|---|
 | Container/sandbox escape → host RCE | Critical | MicroVM (Firecracker/gVisor), non-root, read-only rootfs, no Docker socket, no host mounts, seccomp/AppArmor |
 | SSRF via "custom model URL" or image fetch | High | No user URLs; allowlist model hosts; `redirect: "error"`; metadata IP block |
-| Secret exfiltration from prompt | High | Sandbox has no secrets; scoped env vars only; redact logs; no `.env` in image |
-| Prompt injection → destructive tool call | High | Tool allowlist, workspace-only FS, no network, approval for writes outside workspace |
-| Denial of wallet / crypto mining | High | CPU/mem/time quotas, per-session turn cap, global $ cap, circuit breaker, kill switch |
-| Bot spam / scraping | Medium | Turnstile, per-IP quotas, ASN throttle, no public API docs |
-| XSS in transcript/markdown | High | Sanitize, render code as text, CSP, separate origin, no `allow-same-origin` cross-origin |
-| Cross-session data leak | High | New sandbox per session, no shared volumes, destroy on TTL, no persistent DB rows |
+| Secret exfiltration from prompt | High | Sandbox has no Neel secrets. Visitor BYOK key lives only in the sandbox env; strip it from tool subprocesses where possible; never log; throwaway-key warning; destroy VM on end |
+| Prompt injection → destructive tool call | High | Tool allowlist, workspace-only FS, default-deny egress except fixed model API domains, approval for writes outside workspace |
+| Denial of wallet / crypto mining | High | CPU/mem/PID quotas, per-session turn cap, 10-min hard cap, E2B credit meter/alerts, kill switch |
+| Bot spam / scraping | Medium | Turnstile, invite code, per-IP quotas, global concurrency cap, no public API docs |
+| XSS in transcript/markdown | High | Sanitize replay text and escape sequences, render code as text, CSP, terminal iframe is cross-origin from E2B |
+| Cross-session data leak | High | New E2B microVM per session, no shared volumes, kill on close beacon, 2-min heartbeat TTL + 10-min hard cap |
+| Leaked terminal URL | High | Unguessable ttyd base path, single client (`-m 1`), ttyd auth if compatible with iframe, never log URL, kill on end |
 | Supply-chain compromise | High | Lockfiles, pinned images by digest, Dependabot, `bun audit`, least-privilege CI token |
 | Abuse for illegal content | Medium | Model provider moderation, acceptable-use notice, report link, ban list |
 | DoS on portfolio | Medium | Demos on separate origin/deployment; portfolio stays static; rate limits |
@@ -235,23 +236,25 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 - [x] Pick the demo URL strategy (see **Locked decisions** below).
 - [x] Set the monthly budget ceiling: **$0/month** (no card on file; free tiers only).
 - [x] Decide public vs invite-only: **static demos public, anything live/paid invite-only**.
-- [x] Decide BYOK: **not in v1** (no user API keys).
+- [x] Decide BYOK: **enabled only for the live sandbox** — visitor's key typed inside the E2B terminal; static demos need no key.
 - [ ] Write the one-page threat model + acceptable-use notice.
 - [ ] Add `.env.example` with every variable name and no values.
 - [ ] Add a `DEMOS_ENABLED=false` flag and document the kill switch.
 
-### Locked decisions (2026-12-17)
+### Locked decisions (updated 2026-12-18)
 
 | Decision | Choice | Why |
 |---|---|---|
 | Portfolio host | Existing Vercel Hobby project | Already deployed, $0 |
 | Static demo URL | `neelcontractor.vercel.app/lab` | No new deployment; no server execution, no secrets |
-| Separate-origin URL (only when a live sandbox exists) | `neelcontractor-lab.vercel.app` (second free Vercel project) | Different origin at $0; no DNS purchase |
+| Live terminal URL | `/lab/neuralcode` (replay by default; gated live panel) | One link for interviewers; replay stays the fallback |
+| Live terminal host | E2B microVM, embedded as a cross-origin iframe from E2B's HTTPS origin | The shell lives on E2B, not the portfolio origin; no second Vercel project needed |
 | RouterAI demo URL | `neelcontractor-routerai.vercel.app` (separate free project) | Isolates auth, DB, and model key from the portfolio |
 | Custom domain | **Not required.** If one is bought later: `lab.<domain>` and `routerai.<domain>` | Avoid recurring cost now |
-| Budget ceiling | **$0/month hard cap** | No paid APIs, no sandbox provider, no card |
-| Access | Static sims/replays public; live model/sandbox demos invite-only | Prevents abuse and denial-of-wallet |
-| BYOK | Disabled in v1 | Avoid key handling and support burden |
+| Budget ceiling | **$0/month hard cap** | No monthly paid APIs or cards. E2B Hobby gives a one-time $100 credit with no card; workspace blocks when credits run out |
+| Access | Static replays/simulations public; live sandbox invite-only | Prevents abuse and denial-of-wallet |
+| BYOK | Live sandbox only: visitor's own key, typed inside the terminal hidden prompt | Keeps Neel's model spend at $0; the key never reaches Vercel/portfolio JS |
+| Close cleanup | `pagehide` beacon is best-effort; 2-min heartbeat timeout + 10-min hard cap guarantee cleanup | Browser close/crash can't be trusted |
 
 **Why not `routerai.neelcontractor.vercel.app`?** Vercel owns `vercel.app`; you cannot create nested subdomains under it. Each Vercel project gets one `<project-name>.vercel.app`. Use a separate project name (e.g. `neelcontractor-routerai`), or buy a custom domain if you want true `routerai.<domain>` later.
 
@@ -259,7 +262,7 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 
 - No server-side LLM calls in Stages 1–5. Use replays, deterministic mocks, and browser-only Pyodide.
 - Stage 6 (RouterAI) uses OpenRouter **free** models only, with a daily cap. Free-tier limits are shared per account (currently ~50 requests/day unless credits are purchased — verify before launch). If that is too low, ship a scripted demo instead.
-- Stage 7 (real sandbox) is **deferred** until either (a) a provider's free credits cover it, or (b) a paid ceiling is explicitly approved. Do not attach a card for it now.
+- Stage 7 (live NeuralCode terminal) uses **E2B Hobby's one-time $100 credit, no card required**. It is $0/month until the credit runs out; without a payment method the workspace blocks rather than bills. Track the credit, fall back to the Stage 3 replay when low/exhausted, and never attach a card.
 - Vercel Hobby has monthly caps and may pause rather than bill. Keep the project personal/non-commercial.
 
 **Gate:** domain, budget, and public/invite decision written down.
@@ -325,11 +328,11 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 
 **Goal:** an interviewer can feel the harness without installing Python.
 **Risk:** low (no execution).
-**Files:** `src/app/lab/neuralcode/*`, `src/data/neuralcode-session.ts`, `src/components/lab/neuralcode/*`
+**Files:** `src/app/lab/neuralcode/*`, `src/data/neuralcode-session.ts`, `src/components/lab/neuralcode/*`, `src/lib/lab/neuralcode/*`
 
-- [ ] Capture one real NeuralCode session as JSONL (bug-fix task, ~20 turns). Redact paths/keys.
-- [ ] Build a parser that turns JSONL into typed steps (user, model, tool call, tool result, permission, todo).
-- [ ] Build the **Replay** player: play/pause, step, speed, jump to tool call, show diff.
+- [x] Capture one real NeuralCode session as JSONL (bug-fix task, ~20 turns). Redact paths/keys. *(Captured with the real harness + a local scripted model endpoint so it is deterministic and free; repo-relative paths, no keys.)*
+- [x] Build a parser that turns JSONL into typed steps (user, model, tool call, tool result, permission, todo).
+- [x] Build the **Replay** player: play/pause, step, speed, jump to tool call, show diff.
 - [ ] Build the **Simulated terminal**: virtual FS (`src/app`, `tests`, `README.md`), commands `ls`, `cat`, `pytest`, `/compact`, `/rewind`, `/sessions`.
 - [ ] Add a scripted "model" with 3 scenarios: fix a failing test, add a feature, explain the repo.
 - [ ] Add permission prompts for `rm`, `git push`, and writes outside the workspace; make Deny meaningful.
@@ -338,8 +341,11 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 - [ ] Add reset and a 5-minute idle reset.
 - [ ] Mobile: terminal keyboard row (Esc, Tab, Ctrl-C, arrows) or a read-only replay fallback.
 
-**Gate:** a non-technical interviewer can complete one scenario in <3 minutes without instructions.
-**Commits:**
+**Replay shipped (commit `3c01f24`):** `/lab/neuralcode` plays the redacted fixture with xterm.js, play/pause/step/speed/scrubber, todo panel, diff view, permission denial, and repo link. The replay is the always-available fallback for the Stage 7 live terminal. The simulated terminal below is optional if the live E2B terminal ships. The todo panel and repo link are already in the replay; context meter, 3 scripted scenarios, and mobile keyboard row belong to the simulated terminal/live path.
+
+**Gate:** 🟡 replay is understandable in under 3 minutes (~38s auto-play at 1×); simulated terminal scenario not built (optional if Stage 7 live terminal ships).
+**Shipped commits:** `a6ce01f` parser + redacted session, `3c01f24` replay player page.
+**Original planned commits:**
 1. `feat(neuralcode): add session JSONL parser and types`
 2. `feat(neuralcode): add replay player`
 3. `feat(neuralcode): add virtual filesystem and terminal commands`
@@ -437,39 +443,51 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 
 ---
 
-## Stage 7 — Real NeuralCode sandbox (invite-only, flagged)
+## Stage 7 — Live NeuralCode terminal (E2B microVM, invite-only, flagged)
 
-**Status:** **deferred under the $0 ceiling.** The Stage 3 simulation is the public demo. Start this stage only when a provider's free credits cover the image, or when a paid ceiling is explicitly approved.
-**Goal:** let a interviewer run the actual harness on a disposable microVM.
-**Risk:** **high** — do not ship without the Stage 8 security review.
-**Files:** `sandbox/` (new service), `src/app/api/lab/session/*`, `src/app/lab/neuralcode/live/*`
+**Status:** **planned; requires E2B Hobby's one-time $100 credit (no card required).** Confirm the E2B account/credit before writing code. If credits run out or the flag is off, `/lab/neuralcode` stays on the Stage 3 replay.
+**Goal:** an interviewer opens `/lab/neuralcode`, starts a live session, gets a real xterm.js terminal (ttyd) from a disposable E2B microVM with the NeuralCode CLI and a toy repo installed, interacts with it, and the VM is deleted when they close/end the session.
+**Risk:** **high** — do not ship without Stage 8 hardening and the red-team checks below.
+**Files:** `sandbox/` (E2B Dockerfile/template + `start.sh`), `src/app/api/lab/session/*`, `src/app/lab/neuralcode/page.tsx`, `src/components/lab/neuralcode/live-*`
 
-- [ ] Confirm free-credit coverage or an approved paid ceiling **before writing code**.
-- [ ] Build a minimal image: Python 3.14, `uv`, NeuralCode, a toy repo with a failing test, non-root user.
-- [ ] Pin the base image by digest; no secrets in the image; read-only rootfs; `/workspace` tmpfs.
-- [ ] Add a PTY server inside the sandbox that exposes one WebSocket, authenticated by a one-time token.
-- [ ] Add the orchestrator: create sandbox on demand, inject the token, destroy on TTL/disconnect.
-- [ ] Add a server-side model proxy with an allowlisted model, max turns, max tokens, and a $ cap.
-- [ ] Add no-egress policy; allow only the model proxy; block metadata IPs and DNS rebinding.
-- [ ] Add resource limits: 1 vCPU, 512 MB RAM, 128 PID, 10-minute wall clock, 5-minute idle.
-- [ ] Add Turnstile + invite code + per-IP concurrency = 1.
-- [ ] Add a session token (HMAC, 15 min, HttpOnly, Secure, SameSite=Lax) and bind the WS to it.
-- [ ] Add a hard kill: `DEMOS_ENABLED=false`, global spend breaker, and per-session `docker kill` equivalent.
-- [ ] Add a red-team suite: escape attempts, fork bombs, network scans, prompt injection, huge output.
-- [ ] Add a "this is a real disposable machine" banner and a 60-second onboarding prompt.
+### Live terminal shape (confirmed 2026-12-18)
 
-**Gate:** red-team suite passes; a sandbox escape is not reproducible; cost per session is measured and under budget.
+- `/lab/neuralcode` keeps the replay as the default/public view. When `DEMOS_ENABLED=true` and the invite check passes, a "Start live session" panel swaps in the cross-origin E2B terminal iframe. Any failure/timeout/capacity/budget state falls back to the replay.
+- The xterm.js terminal is **ttyd served by E2B on its own HTTPS origin**, embedded with an `<iframe>`. The portfolio origin never serves a shell or a terminal WebSocket.
+- The visitor brings their own model key (BYOK). `start.sh` prompts inside the terminal (`read -rs`) for a fixed provider + model and the key, then launches NeuralCode in `/workspace` with the toy repo. The portfolio page and Vercel API never receive the key. It does travel through E2B's HTTPS terminal path to reach the sandbox, so the visitor should use a throwaway key with a low spending cap and revoke it afterwards.
+- Closing the tab calls `POST /api/lab/session/end` via `navigator.sendBeacon`, but that is best-effort. A 2-minute E2B timeout with no heartbeat and a 10-minute hard cap guarantee deletion even if the close beacon never arrives.
+
+### Checklist
+
+- [ ] Confirm E2B Hobby credit ($100 one-time, no card) and current pricing; calculate expected sessions/credit and document a stop threshold before writing code.
+- [ ] Build and pin the E2B template: Python 3.14, `uv`, NeuralCode, `ttyd`, toy repo with a failing test in `/workspace`, non-root user, no Neel secrets, no `.env`, no Docker socket, minimal packages.
+- [ ] Add `start.sh`: fixed provider/model menu, read the API key with `read -rs` (never echo, never write to disk/env file), export only the needed env vars, `exec neuralcode` in `/workspace`; reject arbitrary base URLs and repo URLs.
+- [ ] Run `ttyd` on one port with `-W`, `-m 1` (single client), `-b /<random>` base path, and basic auth if compatible with the iframe; verify non-root, no `sudo`, no host mounts, and no secrets in the image.
+- [ ] `POST /api/lab/session`: check `DEMOS_ENABLED`, Turnstile + invite code, validate body with Zod; enforce per-IP limits (e.g. 3/hour, 1 concurrent) and a global concurrency cap; call E2B `Sandbox.create` with 1 vCPU, 512 MiB, 2-minute timeout, `network.denyOut` all + `allowOut` fixed model API domains only; start `ttyd`; return iframe URL + expiry and set/return a signed session token.
+- [ ] `POST /api/lab/session/heartbeat`: verify session token + sandbox ID; extend timeout no further than 10 minutes from start; return remaining seconds.
+- [ ] `POST /api/lab/session/end`: verify session token; `Sandbox.kill`; idempotent; clear session cookie/state.
+- [ ] `/lab/neuralcode` live UI: "Live sandbox" panel with countdown, "End session", "Use a temporary key with a spending limit; revoke it afterwards", cross-origin E2B iframe (`sandbox.getHost(port)`), heartbeat every 45s, `pagehide`/`beforeunload` `sendBeacon` to `/end`; graceful fallback to replay on any error/timeout/capacity/budget state.
+- [ ] Verify close cleanup: tab close, browser kill, lost network, and missed beacon; sandbox must be gone within 2 minutes (E2B TTL) and never outlive 10 minutes (hard cap).
+- [ ] Egress hardening: deny all by default; allow only fixed model API hostnames over HTTPS; no metadata IP, no DNS rebinding, no arbitrary base URLs; confirm curl to a non-allowlisted host gets no response; consider E2B `dnsServers` and private public-URL access where compatible with the iframe.
+- [ ] Protect the terminal URL: unguessable base path, one client, ttyd auth if usable in the iframe; never log the URL; ttyd/port stops when the sandbox is killed.
+- [ ] Add budget/kill controls: E2B credit meter/alert at 50/80/100%, `DEMOS_ENABLED=false` blocks new sessions and a script kills running sandboxes, daily session cap, no card on file.
+- [ ] Logging & privacy: never log API keys, prompts, terminal URL tokens or full IPs; hash IPs; 24-hour retention; friendly error states only.
+- [ ] Red-team: escape attempts, fork bomb, non-allowlisted host/network scan, metadata IP, prompt injection reading the visitor key, second client opens the same terminal, sandbox outlives 10 min, huge output flood, kill switch during active sessions, beacon failure cleanup.
+- [ ] Add "this is a real disposable Linux VM" banner, 60-second "what to try" prompt, repo link, and replay fallback link.
+- [ ] Optional Stage 7b: benchmark a small local model baked into the template; ship only if 4/5 toy runs succeed; label "small demo model, lower quality"; no runtime model downloads.
+
+**Gate:** red-team suite passes; live session works from `/lab/neuralcode`; closing/failed heartbeat destroys the sandbox within 2 minutes and never past 10 minutes; non-allowlisted egress is blocked; the visitor's key never reaches Vercel/portfolio/logs; cost per session and remaining E2B credit are measurable; replay fallback works.
+
 **Commits:**
-1. `feat(sandbox): add pinned NeuralCode image`
-2. `feat(sandbox): add PTY websocket server`
-3. `feat(sandbox): add orchestrator and TTL cleanup`
-4. `feat(sandbox): add model proxy with budgets`
-5. `feat(sandbox): add network egress deny policy`
-6. `feat(sandbox): add session tokens and invite gate`
-7. `feat(sandbox): add kill switch and spend breaker`
-8. `test(sandbox): add escape and abuse suite`
-9. `feat(neuralcode): add live terminal route`
-10. `docs(sandbox): add incident runbook`
+1. `docs(sandbox): record E2B live terminal design and budget`
+2. `feat(sandbox): add pinned NeuralCode E2B template`
+3. `feat(sandbox): add ttyd start script with BYOK hidden prompt`
+4. `feat(api): add session create endpoint with caps`
+5. `feat(api): add heartbeat and end endpoints`
+6. `feat(api): add Turnstile, invite gate, and kill switch`
+7. `feat(neuralcode): add live terminal iframe panel and replay fallback`
+8. `test(sandbox): add red-team and cleanup tests`
+9. `docs(sandbox): add incident runbook and credit runbook`
 
 ---
 
@@ -523,7 +541,7 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 ## Interviewer UX requirements (acceptance)
 
 - **0 clicks to value:** the card says what it is and what to try.
-- **No signup, no email, no API key** for the default path.
+- **No signup, no email, no API key** for the default replay path. The live NeuralCode terminal uses the visitor's own temporary key, entered only inside the sandbox terminal.
 - **<60 seconds** from portfolio to first meaningful interaction.
 - **Clear honesty label:** `Live`, `Simulation`, `Replay`, or `Coming soon`.
 - **"What to try" chips:** e.g. "Fix the failing test", "Ask it to refactor", "Approve the deploy".
@@ -537,13 +555,16 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 ## What NOT to build
 
 - ❌ A shell on the portfolio origin.
+- ❌ A terminal WebSocket hosted on the portfolio origin.
 - ❌ Docker-in-Docker on Vercel.
 - ❌ A generic "run any repo" feature.
 - ❌ User-supplied model base URLs, package names, or image names.
+- ❌ A server-side/shared NeuralCode model key for the live sandbox.
+- ❌ An E2B public URL without an unguessable path, single client, and short TTL.
 - ❌ Persistent chat history for anonymous visitors.
 - ❌ A public Telegram bot token or Tailscale access for a demo.
 - ❌ `allow-same-origin` on an iframe served from the portfolio origin.
-- ❌ Logging raw prompts, API keys, or full IPs.
+- ❌ Logging raw prompts, API keys, terminal URLs, or full IPs.
 - ❌ Auto-deploying sandbox images from `main` without review.
 
 ---
@@ -559,13 +580,14 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 | Turnstile | Cloudflare free tier | $0 |
 | Error tracking | Sentry free tier (or Vercel logs) | $0 |
 | Models | OpenRouter free models only, daily cap | $0 |
-| Sandbox (Stage 7) | Deferred; free credits only | $0 |
+| Sandbox (Stage 7) | E2B Hobby one-time $100 credit (no card); blocked when credit runs out | $0/mo until credit ends |
 | Domain / DNS | `*.vercel.app` | $0 |
 | **Total** | | **$0/mo** |
 
 **Rules:**
 
 - Do not attach a credit card to any demo service.
+- E2B Hobby is $0/month with a one-time $100 credit and no card required. At E2B's published per-second rates, a 5-minute sandbox at 1 vCPU / 0.5 GiB is roughly **$0.005** (verify current pricing before launch); $100 therefore covers thousands of short sessions. Do not rely on this for recurring free service: when the credit runs out without a payment method, the workspace blocks rather than bills. Track credit, alert at 50/80/100%, and fall back to the Stage 3 replay when low/exhausted.
 - Set the OpenRouter daily cap to the free-tier limit and show a friendly "demo paused" message when it is hit.
 - Vercel Hobby caps usage and may pause the project; it does not auto-bill. Keep usage personal/non-commercial.
 - If a paid ceiling is ever approved, set a hard global cap **below** it and alert at 50/80/100%.
@@ -582,13 +604,17 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 
 | Date | Question | Decision |
 |---|---|---|
-| 2026-12-17 | Demo hostname | `/lab` on the existing Vercel project for static demos; `neelcontractor-lab.vercel.app` only for a future live sandbox |
-| 2026-12-17 | Budget ceiling | **$0/month**, free tiers only, no card |
+| 2026-12-17 | Demo hostname | `/lab` on the existing Vercel project for static demos; live terminal is an E2B-origin iframe, so no second Vercel project is needed for it |
+| 2026-12-17 | Budget ceiling | **$0/month**, free tiers only, no card. E2B Hobby one-time $100 credit is $0/month until exhausted |
 | 2026-12-17 | Access model | Static demos public; live model/sandbox demos **invite-only** |
-| 2026-12-17 | BYOK | Not in v1 |
+| 2026-12-17 | BYOK | Not in v1 for static demos; live sandbox added 2026-12-18 (visitor BYOK inside terminal) |
 | 2026-12-17 | RouterAI placement | Separate deployment, new tab (not embedded) |
 | 2026-12-17 | Portfolio URL | `https://neelcontractor.vercel.app/` |
 | 2026-12-17 | Nested `*.vercel.app` subdomain | **Not possible** — use a separate Vercel project name instead |
+| 2026-12-18 | Live terminal shape | `/lab/neuralcode` replay by default; gated live panel iframes E2B `ttyd`/xterm.js from E2B's origin; real NeuralCode CLI + toy repo in `/workspace` |
+| 2026-12-18 | Live terminal key | Visitor BYOK typed inside the terminal via `read -rs`; never sent to the portfolio or Vercel API; never logged |
+| 2026-12-18 | Close cleanup | `pagehide` `sendBeacon` to `/end` is best-effort; heartbeat 45s, 2-min E2B timeout, 10-min hard cap guarantee deletion |
+| 2026-12-18 | Sandbox safety | No Neel secrets in template; non-root; default-deny egress + fixed model host allowlist; single client; unguessable path; invite-only + Turnstile + caps + kill switch |
 
 ---
 
@@ -596,13 +622,13 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 
 | Stage | Status | Gate |
 |---|---|---|
-| 0 — Decisions | ✅ locked | $0 budget, `/lab` on portfolio, live demos invite-only |
+| 0 — Decisions | ✅ locked | $0 budget, `/lab` on portfolio, live demos invite-only, live terminal design updated 2026-12-18 |
 | 1 — Lab shell | ✅ done | `/lab`, card CTAs, placeholder pages, local-run blocks |
 | 2 — UI kit | ✅ done | `/lab/kit` renders all primitives; Lighthouse a11y 100 |
-| 3 — NeuralCode replay/sim | ⬜ not started | 3-min scenario |
+| 3 — NeuralCode replay/sim | 🟡 replay shipped | `/lab/neuralcode` replay + fallback; simulated terminal optional if Stage 7 live ships |
 | 4 — RLM playground | ⬜ not started | trace + budget meters |
 | 5 — Always On simulator | ⬜ not started | 3 scenarios |
 | 6 — RouterAI guest demo | ⬜ not started | 20 chats + kill switch |
-| 7 — Real sandbox | ⬜ not started | red-team pass |
+| 7 — Live NeuralCode terminal | ⬜ planned (needs E2B credit) | red-team pass + close cleanup + egress block |
 | 8 — Hardening & launch | ⬜ not started | security sign-off |
 | 9 — Ops | ⬜ not started | runbook |
