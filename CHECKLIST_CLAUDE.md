@@ -2,9 +2,9 @@
 
 > **Goal:** an interviewer can try each project from the portfolio quickly, with no clone or install. The live NeuralCode demo uses **their own API key**.
 
-- **Status:** planning; Stage 1 needs verification
+- **Status:** building; Stage 3 replay shipped, live sandbox deferred
 - **Owner:** Neel
-- **Last updated:** 2026-12-17
+- **Last updated:** 2026-12-18
 - **Repo:** `theneelbuilds/portfolio` (Next.js 16, App Router)
 
 ## How to use this file
@@ -136,11 +136,11 @@ The fallback whenever the live demo is unavailable.
 
 - [x] Capture one real session; redact paths and keys. *(Real NeuralCode harness against a toy repo; a local scripted model endpoint kept the fixture deterministic and free. Repo-relative paths, no keys.)*
 - [x] Parse it into typed steps.
-- [ ] Player: play, pause, step, speed, diff view.
-- [ ] "Replay, not live" label and repo link.
+- [x] Player: play, pause, step, speed, diff view.
+- [x] "Replay, not live" label and repo link.
 - [ ] Optional, after Stage 7: scripted simulated terminal.
 
-**Gate:** understandable in under 3 minutes.
+**Gate:** ✅ understandable in under 3 minutes (17 steps; ~38s auto-play at 1×).
 
 ## Stage 4: my-fast-rlm trace playground
 
@@ -264,4 +264,6 @@ When the E2B credit ends, show the replay.
 |---|---|
 | 0: Decisions | partly done |
 | 1: Lab shell | verify and push |
-| 2–6, 7, 7b, 8, 9 | not started |
+| 2: Shared UI kit | done (see CHECKLIST.md) |
+| 3: NeuralCode replay | done |
+| 4–6, 7, 7b, 8, 9 | not started |

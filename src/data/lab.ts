@@ -27,18 +27,18 @@ export const LAB_DEMOS: readonly LabDemo[] = [
     projectTitle: "NeuralCode",
     title: "NeuralCode",
     tagline: "A coding agent harness you can drive in the browser",
-    status: "coming soon",
-    plannedFormat: "Replay + simulated terminal, then an invite-only live sandbox",
+    status: "replay",
+    plannedFormat: "Recorded replay · live sandbox later",
     summary:
       "A minimal terminal-first coding agent written in Python. It runs shell commands, reads and edits files, tracks a todo plan, and asks permission before risky actions.",
     whatToTry: [
-      "Fix a failing test in a toy repository",
-      "Approve or deny a risky shell command",
-      "Rewind the session and compact the context window",
+      "Watch the agent plan with todos",
+      "See pytest fail, then a targeted file edit",
+      "Deny a git commit in the permission step",
     ],
     runtime: "Python 3.14+ · uv · OpenAI-compatible API",
     safetyNote:
-      "The replay and simulation run entirely in your browser. A live sandbox, when enabled, runs in a disposable microVM with no internet access and a 10-minute lifetime.",
+      "The replay runs entirely in your browser — playback only, with no code execution. A live sandbox, when enabled, will run in a disposable microVM with no internet access and a 10-minute lifetime.",
     githubUrl: "https://github.com/theneelbuilds/NeuralCode",
     demoHref: "/lab/neuralcode",
     localCommands: [
