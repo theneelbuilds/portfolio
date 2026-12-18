@@ -251,7 +251,7 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 | Live terminal host | E2B microVM, embedded as a cross-origin iframe from E2B's HTTPS origin | The shell lives on E2B, not the portfolio origin; no second Vercel project needed |
 | RouterAI demo URL | `neelcontractor-routerai.vercel.app` (separate free project) | Isolates auth, DB, and model key from the portfolio |
 | Custom domain | **Not required.** If one is bought later: `lab.<domain>` and `routerai.<domain>` | Avoid recurring cost now |
-| Budget ceiling | **$0/month hard cap** | No monthly paid APIs or cards. E2B Hobby gives a one-time $100 credit with no card; workspace blocks when credits run out |
+| Budget ceiling | **$0/month hard cap** | No monthly paid APIs or cards. E2B Hobby gives a one-time $100 credit with no card; some accounts may be asked for a one-time $5 card verification (added as non-refundable credit). Workspace blocks when credits run out |
 | Access | Static replays/simulations public; live sandbox invite-only | Prevents abuse and denial-of-wallet |
 | BYOK | Live sandbox only: visitor's own key, typed inside the terminal hidden prompt | Keeps Neel's model spend at $0; the key never reaches Vercel/portfolio JS |
 | Close cleanup | `pagehide` beacon is best-effort; 2-min heartbeat timeout + 10-min hard cap guarantee cleanup | Browser close/crash can't be trusted |
@@ -262,7 +262,7 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 
 - No server-side LLM calls in Stages 1–5. Use replays, deterministic mocks, and browser-only Pyodide.
 - Stage 6 (RouterAI) uses OpenRouter **free** models only, with a daily cap. Free-tier limits are shared per account (currently ~50 requests/day unless credits are purchased — verify before launch). If that is too low, ship a scripted demo instead.
-- Stage 7 (live NeuralCode terminal) uses **E2B Hobby's one-time $100 credit, no card required**. It is $0/month until the credit runs out; without a payment method the workspace blocks rather than bills. Track the credit, fall back to the Stage 3 replay when low/exhausted, and never attach a card.
+- Stage 7 (live NeuralCode terminal) uses **E2B Hobby's one-time $100 credit**. Signup states no card required, but E2B notes **some accounts are asked to verify with a one-time $5 card payment** (non-refundable, added as usage credits). That $5 is the only possible out-of-pocket cost; decide before signing up whether to pay it (if asked) or stay on the replay. Without a payment method the workspace blocks when the credit runs out rather than billing. Track the credit, fall back to the Stage 3 replay when low/exhausted, and never leave a card on file or enable auto-recharge.
 - Vercel Hobby has monthly caps and may pause rather than bill. Keep the project personal/non-commercial.
 
 **Gate:** domain, budget, and public/invite decision written down.
@@ -445,7 +445,7 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 
 ## Stage 7 — Live NeuralCode terminal (E2B microVM, invite-only, flagged)
 
-**Status:** **planned; requires E2B Hobby's one-time $100 credit (no card required).** Confirm the E2B account/credit before writing code. If credits run out or the flag is off, `/lab/neuralcode` stays on the Stage 3 replay.
+**Status:** **planned; requires E2B Hobby's one-time $100 credit.** Signup is free with no card required, but E2B notes some accounts are asked for a one-time $5 card verification (added as non-refundable usage credits) — confirm at signup and treat the $5 as requiring explicit approval. Confirm the E2B account/credit before writing code. If credits run out or the flag is off, `/lab/neuralcode` stays on the Stage 3 replay.
 **Goal:** an interviewer opens `/lab/neuralcode`, starts a live session, gets a real xterm.js terminal (ttyd) from a disposable E2B microVM with the NeuralCode CLI and a toy repo installed, interacts with it, and the VM is deleted when they close/end the session.
 **Risk:** **high** — do not ship without Stage 8 hardening and the red-team checks below.
 **Files:** `sandbox/` (E2B Dockerfile/template + `start.sh`), `src/app/api/lab/session/*`, `src/app/lab/neuralcode/page.tsx`, `src/components/lab/neuralcode/live-*`
@@ -459,7 +459,7 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 
 ### Checklist
 
-- [ ] Confirm E2B Hobby credit ($100 one-time, no card) and current pricing; calculate expected sessions/credit and document a stop threshold before writing code.
+- [ ] Confirm E2B Hobby credit ($100 one-time; no card required, but some accounts are asked for a one-time $5 verification card) and current pricing; calculate expected sessions/credit and document a stop threshold before writing code. If the $5 is asked and not approved, stop and keep the replay.
 - [ ] Build and pin the E2B template: Python 3.14, `uv`, NeuralCode, `ttyd`, toy repo with a failing test in `/workspace`, non-root user, no Neel secrets, no `.env`, no Docker socket, minimal packages.
 - [ ] Add `start.sh`: fixed provider/model menu, read the API key with `read -rs` (never echo, never write to disk/env file), export only the needed env vars, `exec neuralcode` in `/workspace`; reject arbitrary base URLs and repo URLs.
 - [ ] Run `ttyd` on one port with `-W`, `-m 1` (single client), `-b /<random>` base path, and basic auth if compatible with the iframe; verify non-root, no `sudo`, no host mounts, and no secrets in the image.
@@ -580,14 +580,15 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 | Turnstile | Cloudflare free tier | $0 |
 | Error tracking | Sentry free tier (or Vercel logs) | $0 |
 | Models | OpenRouter free models only, daily cap | $0 |
-| Sandbox (Stage 7) | E2B Hobby one-time $100 credit (no card); blocked when credit runs out | $0/mo until credit ends |
+| Sandbox (Stage 7) | E2B Hobby one-time $100 credit; possibly a one-time $5 verification card; blocked when credit runs out | $0/mo; possible one-time $5 |
+| Visitor model tokens (Stage 7) | Visitor's own capped throwaway key (not paid by Neel); advise a free/trial key if they have one | $0 to Neel; visitor pays their provider |
 | Domain / DNS | `*.vercel.app` | $0 |
 | **Total** | | **$0/mo** |
 
 **Rules:**
 
-- Do not attach a credit card to any demo service.
-- E2B Hobby is $0/month with a one-time $100 credit and no card required. At E2B's published per-second rates, a 5-minute sandbox at 1 vCPU / 0.5 GiB is roughly **$0.005** (verify current pricing before launch); $100 therefore covers thousands of short sessions. Do not rely on this for recurring free service: when the credit runs out without a payment method, the workspace blocks rather than bills. Track credit, alert at 50/80/100%, and fall back to the Stage 3 replay when low/exhausted.
+- Do not keep a credit card on file for any demo service or enable auto-recharge. The only possible exception is E2B's optional one-time $5 verification card if you explicitly approve it; if asked and you don't approve, stop and stay on the replay.
+- E2B Hobby is $0/month with a one-time $100 credit (no card required, though E2B says some accounts are asked for a one-time $5 card verification, added as non-refundable usage credits). At E2B's published per-second rates (as of 2026-12-18: $0.000014/vCPU/s + $0.0000045/GiB/s), a 5-minute sandbox at 1 vCPU / 0.5 GiB is **$0.004875** (~$0.005; 10-minute hard cap ~$0.00975; 1 hour ~$0.0585) before any template-build costs. $100 covers roughly 20,000 five-minute sessions. Do not rely on this for recurring free service: when the credit runs out without a payment method, the workspace blocks rather than bills. Track credit, alert at 50/80/100%, and fall back to the Stage 3 replay when low/exhausted.
 - Set the OpenRouter daily cap to the free-tier limit and show a friendly "demo paused" message when it is hit.
 - Vercel Hobby caps usage and may pause the project; it does not auto-bill. Keep usage personal/non-commercial.
 - If a paid ceiling is ever approved, set a hard global cap **below** it and alert at 50/80/100%.
@@ -605,7 +606,7 @@ If a live demo is ever XSS'd or an iframe sandbox is bypassed, it must not be ab
 | Date | Question | Decision |
 |---|---|---|
 | 2026-12-17 | Demo hostname | `/lab` on the existing Vercel project for static demos; live terminal is an E2B-origin iframe, so no second Vercel project is needed for it |
-| 2026-12-17 | Budget ceiling | **$0/month**, free tiers only, no card. E2B Hobby one-time $100 credit is $0/month until exhausted |
+| 2026-12-17 | Budget ceiling | **$0/month**, free tiers only, no card on file. E2B Hobby's one-time $100 credit is $0/month until exhausted; some accounts are asked for a one-time $5 verification card (requires approval) |
 | 2026-12-17 | Access model | Static demos public; live model/sandbox demos **invite-only** |
 | 2026-12-17 | BYOK | Not in v1 for static demos; live sandbox added 2026-12-18 (visitor BYOK inside terminal) |
 | 2026-12-17 | RouterAI placement | Separate deployment, new tab (not embedded) |
