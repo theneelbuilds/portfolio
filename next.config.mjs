@@ -26,6 +26,21 @@ const nextConfig = {
           },
         ],
       },
+      {
+        // Required by BrowserPod (SharedArrayBuffer). Scoped to the live demo
+        // route so the rest of the portfolio is not cross-origin isolated.
+        source: "/lab/neuralcode",
+        headers: [
+          {
+            key: "Cross-Origin-Opener-Policy",
+            value: "same-origin",
+          },
+          {
+            key: "Cross-Origin-Embedder-Policy",
+            value: "require-corp",
+          },
+        ],
+      },
     ];
   },
 };

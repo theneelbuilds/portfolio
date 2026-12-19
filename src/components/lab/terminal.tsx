@@ -309,8 +309,17 @@ export function Terminal({
         ref={containerRef}
         role="region"
         aria-label={ariaLabel ?? `${title} output`}
+        data-lab-terminal=""
         className={cn("w-full px-2 py-2", plain && "hidden")}
-        style={{ height }}
+        style={
+          {
+            height,
+            "--lab-terminal-fg":
+              resolvedTheme === "dark" ? DARK_THEME.foreground : LIGHT_THEME.foreground,
+            "--lab-terminal-bg":
+              resolvedTheme === "dark" ? DARK_THEME.background : LIGHT_THEME.background,
+          } as React.CSSProperties
+        }
       />
 
       {plain && (

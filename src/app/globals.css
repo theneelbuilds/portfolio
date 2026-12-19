@@ -173,6 +173,28 @@
     @apply text-primary underline underline-offset-4;
   }
 
+  /*
+   * The replay player and BrowserPod each bundle their own xterm.js build.
+   * Both start their DOM renderer class names at
+   * `.xterm-dom-renderer-owner-1`, so their generated <style> rules collide
+   * in this document. Pin the expected typography/colors per terminal owner.
+   */
+  [data-lab-terminal] .xterm-rows {
+    color: var(--lab-terminal-fg) !important;
+    font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+    font-size: 13px !important;
+  }
+
+  [data-neuralcode-terminal] .xterm-rows {
+    color: #ffffff !important;
+    font-family: monospace !important;
+    font-size: 16px !important;
+  }
+
+  [data-neuralcode-terminal] .xterm-rows .xterm-dim {
+    color: #ffffff80 !important;
+  }
+
   .prose blockquote {
     @apply border-l-4 border-amber-500! pl-4 italic bg-muted/50 p-4 rounded-md rounded-l-none;
   }
