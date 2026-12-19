@@ -366,9 +366,9 @@ Running the shell and Python inside BrowserPod's WASM microVM keeps arbitrary co
 **Files:** `src/app/lab/rlm/*`, `src/components/lab/rlm/*`, `public/demos/rlm/*.jsonl`
 
 - [x] Capture a real RLM run JSONL with subagents, REPL cells, and a validated `FINAL`.
-- [ ] Build the trace timeline: root → subagents → REPL cells → final.
-- [ ] Add a REPL cell viewer with syntax highlighting and stdout/stderr.
-- [ ] Add budget meters: depth, calls, tokens, $ — animate as the trace plays.
+- [x] Build the trace timeline: root → subagents → REPL cells → final.
+- [x] Add a REPL cell viewer with syntax highlighting and stdout/stderr.
+- [x] Add budget meters: depth, calls, tokens, $ — animate as the trace plays.
 - [ ] Add a sample-context picker (long document, reviews, code) with a "paste your own" box (client-only, never uploaded).
 - [ ] Add a **Pyodide sandbox** (lazy-loaded) that runs Python cells locally with no network; disable `fetch`/`import` escape hatches and show a clear "runs in your browser" note.
 - [ ] Add a deterministic mock model so the live demo works with no API key.
