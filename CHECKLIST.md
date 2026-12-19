@@ -365,7 +365,7 @@ Running the shell and Python inside BrowserPod's WASM microVM keeps arbitrary co
 **Risk:** low–medium (browser Python only, or replay).
 **Files:** `src/app/lab/rlm/*`, `src/components/lab/rlm/*`, `public/demos/rlm/*.jsonl`
 
-- [ ] Capture a real RLM run JSONL with subagents, REPL cells, and a validated `FINAL`.
+- [x] Capture a real RLM run JSONL with subagents, REPL cells, and a validated `FINAL`.
 - [ ] Build the trace timeline: root → subagents → REPL cells → final.
 - [ ] Add a REPL cell viewer with syntax highlighting and stdout/stderr.
 - [ ] Add budget meters: depth, calls, tokens, $ — animate as the trace plays.
