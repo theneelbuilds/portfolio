@@ -16,8 +16,6 @@ import { SessionBanner } from "@/components/lab/session-banner";
 import { Button } from "@/components/ui/button";
 import { getLabDemo } from "@/data/lab";
 
-export const dynamic = "force-static";
-
 const REPO_URL = "https://github.com/theneelbuilds/my-fast-rlm";
 const RAW_JSONL_URL = "/demos/rlm/reviews.jsonl";
 

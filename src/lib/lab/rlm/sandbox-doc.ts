@@ -350,3 +350,11 @@ export const RLM_SANDBOX_SRCDOC = `<!doctype html>
 </html>`;
 
 export const RLM_SANDBOX_TIMEOUT_MS = 6000;
+
+/**
+ * SHA-256 (base64) of the inline script inside RLM_SANDBOX_SRCDOC. The srcdoc
+ * iframe inherits the parent page CSP, so this hash must be allowed in
+ * script-src on /lab/my-fast-rlm. tests/rlm.test.ts verifies it stays in sync.
+ */
+export const RLM_SANDBOX_SCRIPT_HASH =
+  "vZDPcn/qb9XWOmSjIciHVadG9femP36vBPazveE/WKE=";
