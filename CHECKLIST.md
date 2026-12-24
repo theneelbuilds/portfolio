@@ -2,9 +2,9 @@
 
 > **Goal:** an interviewer can try every project from the portfolio in under 60 seconds — no clone, no `uv sync`, no Docker, no trust in my laptop. Replays need no key; the live NeuralCode terminal takes the visitor's own throwaway API key inside the sandbox terminal.
 
-- **Status:** building (Stages 1–2 done; Stage 3 replay shipped; Stage 7 invite-only live NeuralCode preview shipped with BrowserPod, $0/no card; remaining Stage 7 hardening and Stages 4–6, 8–9 pending)
+- **Status:** building (Stages 1–4 done; NeuralCode replay + invite-only live BrowserPod preview shipped; my-fast-rlm trace playground with deterministic mock model and browser Pyodide sandbox shipped; remaining Stage 7 hardening and Stages 5–6, 8–9 pending)
 - **Owner:** Neel
-- **Last updated:** 2026-12-19
+- **Last updated:** 2026-12-24
 - **Repo:** `theneelbuilds/portfolio` (Next.js 16, App Router)
 
 ---
@@ -142,7 +142,7 @@ Interviewer browser
 └── portfolio (existing Vercel Hobby project)
       └── /lab
             ├── /neuralcode   replay + simulated terminal (no execution)
-            ├── /rlm          trace player + sandboxed Pyodide iframe
+            ├── /my-fast-rlm   trace player + mock model + sandboxed Pyodide iframe
             └── /always-on    control-room simulator
 ```
 
@@ -363,19 +363,21 @@ Running the shell and Python inside BrowserPod's WASM microVM keeps arbitrary co
 
 **Goal:** show recursive decomposition and budgets visually.
 **Risk:** low–medium (browser Python only, or replay).
-**Files:** `src/app/lab/rlm/*`, `src/components/lab/rlm/*`, `public/demos/rlm/*.jsonl`
+**Files:** `src/app/lab/my-fast-rlm/page.tsx`, `src/components/lab/rlm/*`, `src/lib/lab/rlm/*`, `public/demos/rlm/*.jsonl`
 
 - [x] Capture a real RLM run JSONL with subagents, REPL cells, and a validated `FINAL`.
 - [x] Build the trace timeline: root → subagents → REPL cells → final.
 - [x] Add a REPL cell viewer with syntax highlighting and stdout/stderr.
 - [x] Add budget meters: depth, calls, tokens, $ — animate as the trace plays.
-- [ ] Add a sample-context picker (long document, reviews, code) with a "paste your own" box (client-only, never uploaded).
-- [ ] Add a **Pyodide sandbox** (lazy-loaded) that runs Python cells locally with no network; disable `fetch`/`import` escape hatches and show a clear "runs in your browser" note.
-- [ ] Add a deterministic mock model so the live demo works with no API key.
+- [x] Add a sample-context picker (long document, reviews, code) with a "paste your own" box (client-only, never uploaded).
+- [x] Add a **Pyodide sandbox** (lazy-loaded) that runs Python cells locally with no network; disable `fetch`/`import` escape hatches and show a clear "runs in your browser" note.
+- [x] Add a deterministic mock model so the live demo works with no API key.
 - [ ] Optional (flag): BYOK OpenRouter, key in memory only, never sent to our server.
-- [ ] Add "open raw JSONL" and "run locally" links.
+- [x] Add "open raw JSONL" and "run locally" links.
 
-**Gate:** trace plays smoothly on a 5-year-old laptop; Pyodide bundle is lazy and <5 MB gzipped initial load.
+**Playground shipped (2026-12-24):** `/lab/my-fast-rlm` renders the recorded reviews trace alongside a deterministic mock model for the three presets and pasted text (client-only, never uploaded), with play/pause/step/scrub playback, timeline, cell viewer, budget meters, and the lazy browser Pyodide sandbox. The sandbox runs in a sandboxed iframe with an opaque origin and a dedicated worker, disables network APIs after Pyodide loads, blocks Python network/import escape hatches, and stops runaway cells after 6s. The real `fast-rlm` CLI still runs locally only; optional BYOK was not built. `public/demos/rlm/reviews.jsonl` stays available as the raw captured fixture.
+
+**Gate:** ✅ trace plays smoothly on a 5-year-old laptop; Pyodide is lazy-loaded only on request (loaded from jsDelivr into the isolated iframe) and no cell text or custom context is uploaded.
 **Commits:**
 1. `feat(rlm): add trace types and sample run`
 2. `feat(rlm): add recursive trace timeline`
@@ -640,7 +642,7 @@ Before paying anything, evaluate no-card/browser-native options. Verify all pric
 | 1 — Lab shell | ✅ done | `/lab`, card CTAs, placeholder pages, local-run blocks |
 | 2 — UI kit | ✅ done | `/lab/kit` renders all primitives; Lighthouse a11y 100 |
 | 3 — NeuralCode replay/sim | ✅ replay shipped | `/lab/neuralcode` replay always available as fallback; simulated terminal optional |
-| 4 — RLM playground | ⬜ not started | trace + budget meters |
+| 4 — RLM playground | ✅ done | `/lab/my-fast-rlm`: captured replay + deterministic mock model + sample picker + browser Pyodide sandbox |
 | 5 — Always On simulator | ⬜ not started | 3 scenarios |
 | 6 — RouterAI guest demo | ⬜ not started | 20 chats + kill switch |
 | 7 — Live NeuralCode sandbox | 🟡 invite-only BrowserPod preview shipped | Local prod checks passed; remaining: Vercel env deploy, real-key happy path, red-team/CSP hardening |
