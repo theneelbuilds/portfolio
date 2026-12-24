@@ -76,6 +76,22 @@ export interface RlmBudgetSnapshot {
   completed: boolean;
 }
 
+export interface RlmBudgetLimits {
+  maxDepth: number;
+  maxCalls: number;
+  /** Visual reference limit for the cumulative token meter. */
+  maxTokens: number;
+  maxCostUsd: number;
+}
+
+/** Caps from the captured my-fast-rlm run (tokens use a 50k reference). */
+export const RECORDED_BUDGET_LIMITS: RlmBudgetLimits = {
+  maxDepth: 1,
+  maxCalls: 10,
+  maxTokens: 50_000,
+  maxCostUsd: 0.25,
+};
+
 export interface RlmLogEvent {
   line: number;
   time?: string;

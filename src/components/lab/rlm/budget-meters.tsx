@@ -1,29 +1,16 @@
 "use client";
 
 import { Cpu, DollarSign, Hash, Layers } from "lucide-react";
-import type { RlmBudgetSnapshot } from "@/lib/lab/rlm/trace";
+import type {
+  RlmBudgetLimits,
+  RlmBudgetSnapshot,
+} from "@/lib/lab/rlm/trace";
 import {
   formatCompactTokens,
   formatTokenCount,
   formatUsd,
 } from "@/lib/lab/rlm/trace";
 import { cn } from "@/lib/utils";
-
-export interface RlmBudgetLimits {
-  maxDepth: number;
-  maxCalls: number;
-  /** Visual reference limit for the cumulative token meter. */
-  maxTokens: number;
-  maxCostUsd: number;
-}
-
-/** Caps from the captured my-fast-rlm run (tokens use a 50k reference). */
-export const RECORDED_BUDGET_LIMITS: RlmBudgetLimits = {
-  maxDepth: 1,
-  maxCalls: 10,
-  maxTokens: 50_000,
-  maxCostUsd: 0.25,
-};
 
 interface MeterConfig {
   key: "depth" | "calls" | "tokens" | "cost";
