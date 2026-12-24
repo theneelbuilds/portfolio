@@ -17,12 +17,9 @@ import { getLabDemo, LAB_DEMOS } from "@/data/lab";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return LAB_DEMOS.filter(
-    (demo) =>
-      demo.slug !== "neuralcode" &&
-      demo.slug !== "my-fast-rlm" &&
-      demo.slug !== "always-on-agent",
-  ).map((demo) => ({ slug: demo.slug }));
+  return LAB_DEMOS.filter((demo) => demo.slug !== "neuralcode").map(
+    (demo) => ({ slug: demo.slug }),
+  );
 }
 
 export async function generateMetadata({

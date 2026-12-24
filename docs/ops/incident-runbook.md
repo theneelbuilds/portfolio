@@ -23,8 +23,8 @@ the invite code and log salt. Visitor OpenRouter keys never reach the server.
 |---|---|---|
 | **SEV1** | Secret leaked, visitor key exposed by portfolio, unauthorized code execution on the portfolio server, site defacement | Disable live panel + take site offline if needed; rotate affected credentials; preserve logs |
 | **SEV2** | Invite code leaked publicly, sustained abuse/brute force, live sandbox failing for everyone, kill switch not working | Close the live panel (`DEMOS_ENABLED=false`), rotate invite code, investigate |
-| **SEV3** | Single demo broken, CDN/OpenRouter outage, high error rate but no exposure | Post/maintenance notice, point visitors to replay, fix forward |
-| **SEV4** | Cosmetic UI bug, slow replay | Normal issue/commit |
+| **SEV3** | Single demo broken, CDN/OpenRouter outage, high error rate but no exposure | Post/maintenance notice, point visitors to local run commands, fix forward |
+| **SEV4** | Cosmetic UI bug, slow page | Normal issue/commit |
 
 ## Playbook A — Live NeuralCode sandbox abuse (SEV2)
 
@@ -37,7 +37,8 @@ logs, daily cap alerts, reports of spam, or the invite code posted publicly.
    - Verify: `POST /api/lab/neuralcode/access` returns 403 for the old code,
      and `GET` returns `live:false`. Open tabs reload to
      `/lab/neuralcode?live=closed` within ~15 s and discard their pod.
-   - The public replay stays up; no need to take down `/lab`.
+   - The `/lab` index and local-run instructions stay up; no need to take down
+     the whole site.
 2. **Rotate the invite code**: generate a new
    `openssl rand -base64 32`; update `LIVE_NEURALCODE_INVITE_CODE`; share only
    directly with intended interviewers.
@@ -71,17 +72,18 @@ logs, daily cap alerts, reports of spam, or the invite code posted publicly.
 
 ## Playbook C — Sandbox/provider outage (SEV3)
 
-1. Confirm scope: Portfolio pages vs production headers vs BrowserPod CDN
+1. Confirm scope: portfolio pages vs production headers vs BrowserPod CDN
    (`rt.browserpod.io`) vs PyPI (`files.pythonhosted.org`) vs OpenRouter
-   (`openrouter.ai`) vs jsDelivr (Pyodide).
+   (`openrouter.ai`).
 2. Check `curl -sI https://<deployment>/lab/neuralcode` for headers; check
    `GET /api/lab/neuralcode/access` for gate state.
-3. If the live sandbox cannot boot, the public replay should still be visible.
-   Optionally post a notice or set `DEMOS_ENABLED=false` while investigating.
+3. If the live sandbox cannot boot, the page shows local-run commands and a
+   direct-reload option. Optionally set `DEMOS_ENABLED=false` while
+   investigating.
 4. If the portfolio site itself is down, check Vercel deployment/status and
    roll back to the last known-good deployment if a recent deploy caused it.
-5. Fix forward, re-run smoke checks (headers, unlock, replay), and note the
-   incident.
+5. Fix forward, re-run smoke checks (headers, unlock, closed notice), and note
+   the incident.
 
 ## Playbook D — Daily cap hit / cost spike (SEV2/3)
 
@@ -100,9 +102,9 @@ logs, daily cap alerts, reports of spam, or the invite code posted publicly.
 
 1. If an advisory affects a package in the runtime path, pin/patch or roll back
    the deployment; set `DEMOS_ENABLED=false` meanwhile.
-2. For BrowserPod/Pyodide CDN compromises, disable the live panel and remove
-   the CDN URL from the live route if the runtime is untrusted; keep the static
-   replay available.
+2. For a BrowserPod CDN compromise, disable the live panel and remove the CDN
+   URL from the live route if the runtime is untrusted; keep `/lab` and local
+   run instructions available.
 3. Run `bun audit`, rebuild, redeploy after patching; verify lockfile and no
    unexpected postinstall scripts.
 

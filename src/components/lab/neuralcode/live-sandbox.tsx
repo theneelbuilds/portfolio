@@ -181,7 +181,7 @@ export function LiveNeuralCodeSandbox({
         message:
           error instanceof Error
             ? error.message
-            : "The browser sandbox could not start. Use the replay below.",
+            : "The browser sandbox could not start. Reload the page and try again.",
       });
     }
   }
@@ -257,8 +257,8 @@ export function LiveNeuralCodeSandbox({
           <p className="font-medium">Live sandbox closed</p>
           <p className="leading-relaxed">
             The operator closed the live sandbox while you were using it, so
-            this tab was reset and the in-browser pod was discarded. Use the
-            public replay below, or try again later.
+            this tab was reset and the in-browser pod was discarded. Try again
+            later.
           </p>
         </div>
       )}
@@ -269,8 +269,8 @@ export function LiveNeuralCodeSandbox({
             Live sandbox is closed right now
           </p>
           <p>
-            The invite-only BrowserPod panel is disabled by the operator. The
-            recorded replay below is always available.
+            The invite-only BrowserPod panel is disabled by the operator. Try
+            again later or run the CLI locally using the commands below.
           </p>
         </div>
       ) : !unlocked ? (
@@ -286,7 +286,7 @@ export function LiveNeuralCodeSandbox({
           </label>
           <p id={inviteHelpId} className="text-xs leading-relaxed text-muted-foreground">
             The live sandbox is invite-only during preview. Enter the code you
-            were given, or scroll down to the public recorded replay.
+            were given.
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <input
@@ -422,7 +422,7 @@ export function LiveNeuralCodeSandbox({
         {run.kind === "ended" && (
           <p className="text-xs text-muted-foreground">
             The NeuralCode process ended (exit code {run.exitCode}). Reload the
-            page to boot a fresh sandbox, or use the replay below.
+            page to boot a fresh sandbox.
           </p>
         )}
 
@@ -433,7 +433,7 @@ export function LiveNeuralCodeSandbox({
           >
             <p className="font-medium">Live sandbox could not start</p>
             <p className="leading-relaxed">{run.message}</p>
-            <p className="flex flex-wrap gap-x-3 gap-y-1">
+            <p>
               <button
                 type="button"
                 onClick={() => window.location.reload()}
@@ -444,12 +444,6 @@ export function LiveNeuralCodeSandbox({
               >
                 Reload this page directly
               </button>
-              <a
-                href="#neuralcode-replay"
-                className="font-medium underline underline-offset-4"
-              >
-                Use the recorded replay below
-              </a>
             </p>
           </div>
         )}

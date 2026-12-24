@@ -21,9 +21,8 @@ coordinate a fix before public disclosure.
 In scope:
 
 - This repository and the portfolio deployment (`/lab`, demo pages, API routes).
-- The invite-only NeuralCode BrowserPod live demo configuration: CSP, headers,
-  invite gate, rate limits, network allowlist, and key handling.
-- The browser-only my-fast-rlm sandbox and Always On Agent simulator.
+- The invite-only NeuralCode BrowserPod live sandbox configuration: CSP,
+  headers, invite gate, rate limits, network allowlist, and key handling.
 
 Out of scope:
 
@@ -47,8 +46,9 @@ Out of scope:
 - Timing-safe invite comparison, Zod validation, 16 KB body cap with timeout,
   per-IP/global/session rate limits, daily unlock cap with alerts, hashed IP
   logs, and an operator kill switch that also reloads active tabs.
-- Public replay fallback always available; kill switch and rate limits tested
-  locally.
+- No fallback replay/simulation UI is shipped; failed starts show a friendly
+  error with a direct-reload option and local-run instructions. Kill switch
+  and rate limits tested locally.
 
 ## More detail
 

@@ -49,8 +49,8 @@ before it becomes a problem.
    env vars, redeploy if needed, and record the date, old value, new value, and
    reason in the table below.
 6. **Live panel on/off**: set `DEMOS_ENABLED=false` when no interviewers are
-   expected; turn it on only for active interview periods. Replays and
-   simulations stay public either way.
+   expected; turn it on only for active interview periods. The `/lab` index
+   and local-run instructions stay available either way.
 
 ### Spend / cap change log
 
@@ -102,12 +102,13 @@ against production:
    (10 s read timeout), rapid attempts (429 + `Retry-After`), and daily cap
    (503). `bun test` covers the route handlers; re-check on production with a
    throwaway request.
-4. **Sandbox escape**: verify the Pyodide iframe is `sandbox="allow-scripts"`
-   (no `allow-same-origin`), `/lab/rlm-sandbox` has its own CSP, and Python
-   `import urllib` / `fetch` / `XMLHttpRequest` fail inside the sandbox.
+4. **Sandbox escape**: verify egress is blocked for every host except the
+   pinned `files.pythonhosted.org/packages/*` setup GETs and the fixed
+   `openrouter.ai` chat-completions POST, and that the CLI only runs inside
+   BrowserPod.
 5. **CSP / headers**: confirm no console CSP violations on `/`, `/lab`,
-   `/lab/neuralcode`, `/lab/my-fast-rlm`, `/lab/always-on-agent`, and
-   `/lab/rlm-sandbox`; confirm COOP/COEP only on `/lab/neuralcode`.
+   `/lab/neuralcode`, and `/lab/kit`; confirm COOP/COEP only on
+   `/lab/neuralcode`.
 6. **Kill switch**: flip `DEMOS_ENABLED=false`, confirm new unlocks return 403
    and an open tab reloads to `/lab/neuralcode?live=closed` within ~15 s; flip
    back.
@@ -127,11 +128,10 @@ below (there is no telemetry in the app, by design):
 Useful signals to capture in the feedback log:
 
 - Did the visitor reach a meaningful interaction in under 60 seconds?
-- Did they use the replay fallback, the live sandbox, or both?
-- Which project/demo was tried (NeuralCode, my-fast-rlm, Always On Agent,
-  RouterAI)?
+- Did they use the live NeuralCode sandbox or local-run instructions?
+- Which project/demo was tried (NeuralCode, RouterAI)?
 - Any failure message, browser/OS, or mobile issue.
-- Did the honesty labels ("Replay", "Simulation") match their understanding?
+- Did the honesty labels ("Live", "Coming soon") match their understanding?
 
 ### Feedback log
 
@@ -147,12 +147,7 @@ without their explicit permission.
 Any demo can be retired if it costs more signal than maintenance:
 
 - **NeuralCode live panel**: set `DEMOS_ENABLED=false` (and optionally remove
-  the invite env var). Keep the public replay route live; it is static and
-  costs nothing.
-- **my-fast-rlm**: keep the replay/mock trace; remove the Pyodide sandbox
-  button only if a dependency issue makes it unsafe.
-- **Always On Agent**: pure client-side React; retire by removing `/lab`
-  metadata/card link.
+  the invite env var). The `/lab` page and local-run instructions stay live.
 - **RouterAI**: set `DEMO_KILL_SWITCH=true` immediately; if retiring, delete
   the separate Vercel project/DB and remove the card link from `src/data/lab.ts`
   and `src/data/resume.tsx`.
@@ -163,8 +158,5 @@ Any demo can be retired if it costs more signal than maintenance:
 
 | Demo | Public? | Needs key? | Kill switch |
 |---|---|---|---|
-| NeuralCode replay | Yes | No | Remove/retire route (rare) |
 | NeuralCode live panel | Invite-only | Visitor's throwaway OpenRouter key | `DEMOS_ENABLED=false` |
-| my-fast-rlm playground | Yes | No | Retire page |
-| Always On Agent simulator | Yes | No | Retire page |
 | RouterAI guest demo (external) | Separate deploy | No | `DEMO_KILL_SWITCH=true` |

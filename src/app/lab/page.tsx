@@ -36,9 +36,9 @@ export default function LabPage() {
       <div className="flex gap-3 rounded-xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden />
         <p>
-          Static replays and simulations run entirely in your browser. Any live
-          demo is invite-only, ephemeral, and capped while everything runs on
-          free tiers.
+          Demos run entirely in your browser. The live NeuralCode sandbox is
+          invite-only, ephemeral, and capped while everything runs on free
+          tiers.
         </p>
       </div>
 

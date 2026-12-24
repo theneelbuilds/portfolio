@@ -7,7 +7,6 @@ for arbitrary code, a hosting service, or an anonymity service.
 
 ## You may
 
-- Browse the public replays, simulations, and browser Python sandbox.
 - Use the invite-only live NeuralCode sandbox if you were given the invite
   code, with your own throwaway OpenRouter key and a low spending cap.
 - Explore the UI, inspect the client-side code, and share feedback.
@@ -19,16 +18,12 @@ for arbitrary code, a hosting service, or an anonymity service.
 - Use the demos to run malware, port scanners, credential stuffing, spam,
   illegal content, or any activity that harms others or violates law.
 - Paste real secrets, confidential documents, customer data, or information
-  you are not allowed to share. In particular:
-  - **my-fast-rlm:** pasted context stays in your browser, but do not paste
-    secrets anyway.
-  - **NeuralCode live sandbox:** the terminal and pod are ephemeral, but use a
-    **throwaway** OpenRouter key with a spending limit and revoke it afterwards.
-    The CLI has shell access inside the in-tab sandbox; a model could print
-    your key or use it for OpenRouter calls within your own spending cap. It
-    cannot reach this portfolio's server.
-  - **Always On Agent:** all data shown is simulated; do not enter real secrets
-    into any field.
+  you are not allowed to share. In particular, for the **NeuralCode live
+  sandbox**, the terminal and pod are ephemeral, but use a **throwaway**
+  OpenRouter key with a spending limit and revoke it afterwards. The CLI has
+  shell access inside the in-tab sandbox; a model could print your key or use
+  it for OpenRouter calls within your own spending cap. It cannot reach this
+  portfolio's server.
 - Attempt to access other visitors' sessions, the portfolio server filesystem,
   environment variables, or logs.
 - Embed, mirror, or redistribute the BrowserPod runtime (its Community Licence
@@ -54,12 +49,8 @@ other people's private data.
 ## Privacy summary
 
 - **Portfolio pages:** no analytics scripts, no ad trackers.
-- **my-fast-rlm:** sample/custom context, typed Python cells, and trace state
-  remain in your browser tab.
 - **NeuralCode:** the key is typed hidden inside the terminal and sent only
   from your browser to `openrouter.ai`. It is not sent to the portfolio server,
   stored in cookies/localStorage, or logged. BrowserPod downloads the runtime
   from `rt.browserpod.io`; pinned packages come from
-  `files.pythonhosted.org`; Pyodide loads from `cdn.jsdelivr.net` inside the
-  isolated RLM sandbox.
-- **Always On Agent:** entirely local simulation; nothing is sent anywhere.
+  `files.pythonhosted.org`.

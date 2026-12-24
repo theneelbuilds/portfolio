@@ -13,8 +13,7 @@ describe("full-page navigation helper", () => {
 
   test("leaves other lab and external routes to client navigation", () => {
     expect(requiresFullPageNavigation("/lab")).toBe(false);
-    expect(requiresFullPageNavigation("/lab/my-fast-rlm")).toBe(false);
-    expect(requiresFullPageNavigation("/lab/always-on-agent")).toBe(false);
+    expect(requiresFullPageNavigation("/lab/routerai")).toBe(false);
     expect(requiresFullPageNavigation("/lab/neuralcode-extra")).toBe(false);
     expect(requiresFullPageNavigation("https://github.com/x/y")).toBe(false);
   });

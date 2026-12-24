@@ -20,10 +20,10 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      // API routes and the sandbox document set their own headers; static
-      // assets do not need a document CSP.
+      // API routes set their own headers; static assets do not need a
+      // document CSP.
       source:
-        "/((?!api|lab/rlm-sandbox|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|ttf|woff|woff2)$).*)",
+        "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|ttf|woff|woff2)$).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

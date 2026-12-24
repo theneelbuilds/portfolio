@@ -3,11 +3,15 @@
 Last reviewed: 2026-12-24
 
 This is the one-page threat model for the public `/lab` demos in this
-repository. It covers the static portfolio deployment, the in-tab BrowserPod
-NeuralCode sandbox, the browser-only Pyodide sandbox in the my-fast-rlm
-playground, the Always On Agent simulator, and the (separate) RouterAI guest
-demo. The budget rule for everything here is **$0/month, no card, free tiers
-only**.
+repository. It covers the portfolio deployment, the in-tab BrowserPod
+NeuralCode live sandbox, and the (separate) RouterAI guest demo. The budget
+rule for everything here is **$0/month, no card, free tiers only**.
+
+> Scope update (2026-12-24): the NeuralCode replay, my-fast-rlm trace
+> playground/sandbox, and Always On Agent simulator were removed on owner
+> request. Remaining `/lab` routes are `/lab`, `/lab/neuralcode` (live sandbox)
+> and the coming-soon `/lab/routerai` placeholder. Historical references below
+> are kept only where relevant to the live sandbox.
 
 ## Assets
 
@@ -25,8 +29,8 @@ only**.
 
 - **Interviewer / invited visitor** — trusted to use a throwaway key, not
   trusted with server secrets.
-- **Anonymous internet visitor** — can view public pages and replay/simulation
-  demos; cannot unlock the live sandbox without the invite code.
+- **Anonymous internet visitor** — can view `/lab` and local-run instructions;
+  cannot unlock the live sandbox without the invite code.
 - **Malicious website or injected prompt** — may try to make the CLI exfiltrate
   the visitor's key, escape the sandbox, or flood output.
 - **Abuser / bot** — may try to brute-force the invite code, spam the access
@@ -46,10 +50,9 @@ only**.
   `connect-src`/`worker-src`. Other pages stay on `connect-src 'self'`.
 - **Headers**: HSTS (2 years, preload), COOP `same-origin`, CORP
   `same-origin`, `X-Content-Type-Options: nosniff`, `X-Frame-Options:
-  SAMEORIGIN` (needed only for the self-hosted Pyodide sandbox document;
-  main pages also send CSP `frame-ancestors 'none'`), `Permissions-Policy`
-  disabling camera/mic/geolocation/payment/USB/topics, and `Cache-Control:
-  no-store` on `/api/lab/*`.
+  SAMEORIGIN` (main pages also send CSP `frame-ancestors 'none'`),
+  `Permissions-Policy` disabling camera/mic/geolocation/payment/USB/topics,
+  and `Cache-Control: no-store` on `/api/lab/*`.
 - **COOP/COEP** (`require-corp`) is scoped to `/lab/neuralcode` because
   BrowserPod needs `SharedArrayBuffer`; the rest of the portfolio is not
   cross-origin isolated.
@@ -92,9 +95,9 @@ only**.
   active tab polls `GET /api/lab/neuralcode/access` every 15 s and reloads to
   discard the in-tab pod when the gate closes (server cannot reach into a
   client-side pod otherwise).
-- **Fallback**: the recorded replay is always rendered below the live panel.
-  CDN failure, missing cross-origin isolation, unsupported browser, timeout, or
-  setup error show a friendly error linking to the replay.
+- **Failure handling**: CDN failure, missing cross-origin isolation,
+  unsupported browser, timeout, or setup error show a friendly error with a
+  direct-reload button; the page also offers copy-paste local run commands.
 
 **Residual risks accepted for the invite-only preview**
 
@@ -109,35 +112,13 @@ only**.
   Setup log buffers are bounded in memory.
 - BrowserPod's runtime is loaded from `rt.browserpod.io` (required by its
   Community Licence). A CDN compromise is outside our control; the live panel
-  is invite-only, and the replay remains the safe default. CSP restricts the
-  runtime's permissions to its documented origins plus OpenRouter/PyPI.
+  is invite-only. CSP restricts the runtime's permissions to its documented
+  origins plus OpenRouter/PyPI.
 - No server-side session cap/concurrency limit is possible for client-side
   pods; one pod per tab is inherent, and the daily unlock cap bounds invite
   gate checks. No server model spend exists.
 
-### 3. my-fast-rlm playground (browser-only)
-
-- Captured trace replay and deterministic mock model run in React; the
-  visitor's pasted context never leaves the page (no network, no upload).
-- Python cells run in a sandboxed iframe (`sandbox="allow-scripts"`, opaque
-  origin, no `allow-same-origin`) served from `/lab/rlm-sandbox` with its own
-  CSP (`default-src 'none'`, only `cdn.jsdelivr.net` + inline bootstrap +
-  `worker-src blob:`). Pyodide loads lazily only on user click; the worker
-  disables `fetch`/XHR/WebSocket/sendBeacon/importScripts and Python network
-  imports after init; the parent CSP also blocks the iframe from reaching our
-  origin. 6 s execution timeout terminates a runaway worker.
-- The documented limitation is that Python import blocking plus CSP is not a
-  hard VM boundary like BrowserPod; it is still isolated from the portfolio
-  origin by the opaque-origin iframe and CSP, with no server execution. No
-  secrets or portfolio data are reachable from that origin.
-
-### 4. Always On Agent control room (pure simulation)
-
-- Deterministic React state machine only. No Telegram bot, Docker, Tailscale,
-  MCP server, model call, or credentials. "Secrets" are visibly redacted
-  placeholders; approvals mutate only local state.
-
-### 5. RouterAI guest demo (separate deployment, tracked in `docs/demos/routerai.md`)
+### 3. RouterAI guest demo (separate deployment, tracked in `docs/demos/routerai.md`)
 
 - Must be a separate Vercel project with separate env vars and database, no
   production data, guest-only sessions, allowlisted free/cheap models, Turnstile
@@ -150,8 +131,8 @@ only**.
 - Dependencies are locked in `bun.lock`; `bun test`, lint, typecheck and
   `bun run build` must pass before deploy.
 - External runtime code is limited to BrowserPod CDN (pinned 4.4.0 URL, no
-  self-hosting per licence), Pyodide CDN inside the isolated sandbox (pinned
-  0.29.3), pinned PyPI artifacts verified by SHA-256, and OpenRouter API.
+  self-hosting per licence), pinned PyPI artifacts verified by SHA-256, and
+  OpenRouter API.
 - No analytics or ad scripts; no visitor prompts/keys in logs or error
   reporting.
 

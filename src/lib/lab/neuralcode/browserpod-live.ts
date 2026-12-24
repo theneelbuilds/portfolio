@@ -301,7 +301,7 @@ export async function startBrowserPodSession(
 ): Promise<number> {
   if (!window.crossOriginIsolated) {
     throw new Error(
-      "This page is missing cross-origin isolation, so BrowserPod cannot start. Reload the page directly (not via client-side navigation), or use the replay below.",
+      "This page is missing cross-origin isolation, so BrowserPod cannot start. Reload the page directly (not via client-side navigation).",
     );
   }
   if (typeof SharedArrayBuffer === "undefined") {
@@ -378,7 +378,7 @@ export async function startBrowserPodSession(
     setupExit = await withTimeout(
       Promise.resolve(setupProcess),
       SETUP_TIMEOUT_MS,
-      "Preparing the Python sandbox took too long. Check your connection and try the replay below.",
+      "Preparing the Python sandbox took too long. Check your connection and reload the page.",
     );
   } finally {
     podPhase = "session";

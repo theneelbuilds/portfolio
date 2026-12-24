@@ -12,8 +12,7 @@
     "lint": "eslint",
     "lint:fix": "eslint --fix",
     "test": "bun test",
-    "test:e2e": "playwright test",
-    "record:gif": "node scripts/record-demo-gif.mjs"
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@content-collections/mdx": "^0.2.2",
@@ -53,8 +52,6 @@
     "@types/react-dom": "^19.2.3",
     "eslint": "^9.39.2",
     "eslint-config-next": "^16.5.3",
-    "gifenc": "^1.0.3",
-    "pngjs": "^7.0.0",
     "postcss": "^8.5.35",
     "typescript": "^5.9.3"
   }

@@ -3,14 +3,13 @@
 The invite-only live sandbox at `/lab/neuralcode` runs the real NeuralCode CLI
 and a toy repo inside a **BrowserPod WASM microVM in the visitor's browser
 tab**. There is no server compute, no BrowserPod account, no card, and no
-server-side model key. The public recorded replay below the live panel is
-always available.
+server-side model key. Local run commands are listed below the live panel.
 
 ## Quick facts
 
 | Item | Value |
 |---|---|
-| Route | `/lab/neuralcode` (live panel + replay) |
+| Route | `/lab/neuralcode` (live sandbox) |
 | Sandbox provider | BrowserPod Community Licence, runtime loaded from `https://rt.browserpod.io/4.4.0/browserpod.js` (visible attribution required; do not self-host the runtime) |
 | Pinned CLI snapshot | NeuralCode commit `e487fab3101047aae52dbb13b73320a2072643b5`, 21 files in `public/lab/neuralcode/files.json` |
 | Setup downloads | 23 pinned artifacts from `files.pythonhosted.org/packages/*`, SHA-256 verified in `public/lab/neuralcode/bootstrap.py` |
@@ -26,13 +25,12 @@ real values; `.env.example` has placeholders only.
 
 | Variable | Required | Example / notes |
 |---|---|---|
-| `DEMOS_ENABLED` | Live panel on/off | `true` only while sharing with interviewers; `false` closes the live panel (replay stays public) |
+| `DEMOS_ENABLED` | Live panel on/off | `true` only while sharing with interviewers; `false` closes the live panel (local-run instructions stay visible) |
 | `LIVE_NEURALCODE_INVITE_CODE` | Yes for live | Long random value, e.g. `openssl rand -base64 32`. Share directly with interviewers; rotate after interviews. Empty = locked |
 | `LAB_LOG_SALT` | Recommended | Random value for hashing client IPs in structured logs. Logs never contain raw IPs, invite codes, prompts, or keys |
 | `LAB_DAILY_UNLOCK_CAP` | Optional | Default `200` successful unlocks per UTC day; logs 50/80/100% cap alerts |
 
-Public replays/simulations (`/lab`, `/lab/my-fast-rlm`,
-`/lab/always-on-agent`, NeuralCode replay) do not depend on these variables.
+The `/lab` index and local-run instructions do not depend on these variables.
 
 ## First deploy / verification checklist
 
@@ -68,8 +66,9 @@ Public replays/simulations (`/lab`, `/lab/my-fast-rlm`,
 5. **Boot BrowserPod in production** (desktop Chrome): open
    `/lab/neuralcode`, enter the invite code, click **Start BrowserPod
    sandbox**, confirm the 5 setup steps complete (CDN runtime → boot → files →
-   23 pinned packages → terminal) in roughly 30–40 s. The replay must remain
-   visible below even if the CDN or WASM fails.
+   23 pinned packages → terminal) in roughly 30–40 s. If the CDN or WASM fails,
+   the page shows a friendly error and retry link alongside the local-run
+   commands.
 6. **Real-key happy path** (operator-only, use a **throwaway** OpenRouter key
    with a low spending cap):
    - At the hidden `OpenRouter API key:` prompt, paste the key and press Enter.
@@ -81,11 +80,11 @@ Public replays/simulations (`/lab`, `/lab/my-fast-rlm`,
    - Revoke the throwaway key afterward.
    - If `openrouter/free` is saturated or rate limited, OpenRouter returns a
      rate-limit/upstream error inside the terminal. The CLI surfaces the API
-     error; tell the visitor to wait and retry, or use the public replay.
+     error; tell the visitor to wait and retry or use the local-run commands.
      There is no fallback paid model and no server key. Document the date and
      result of the check in the PR/issue when done.
 7. **Mobile check**: at ~390 px width there should be zero horizontal overflow;
-   the replay is usable if the terminal keyboard is awkward.
+   local-run instructions are available if the terminal keyboard is awkward.
 8. **Kill switch test in production**: flip `DEMOS_ENABLED=false` (and
    redeploy if Vercel requires it for env changes). Confirm new unlocks return
    403; an already-unlocked tab reloads to `/lab/neuralcode?live=closed`
@@ -129,10 +128,12 @@ Public replays/simulations (`/lab`, `/lab/my-fast-rlm`,
   work.
 - **SharedArrayBuffer / cross-origin isolation** is required. Browsers without
   `SharedArrayBuffer` or pages missing COOP/COEP show a friendly error and
-  link to the replay. Only `/lab/neuralcode` is cross-origin isolated.
+  reload option; load `/lab/neuralcode` directly (full-page navigation) rather
+  than navigating client-side. Only `/lab/neuralcode` is cross-origin isolated.
 - **BrowserPod runtime comes from its CDN.** Network blocks, CDN outages, or
-  browser WASM restrictions fail gracefully to the replay. Do not bundle or
-  self-host the runtime (Community Licence requires CDN loading + attribution).
+  browser WASM restrictions fail gracefully with a direct-reload option and
+  local-run commands. Do not bundle or self-host the runtime (Community
+  Licence requires CDN loading + attribution).
 - **Key visibility inside the pod.** The visitor's key is in the pod's shell
   environment because the CLI must call OpenRouter. A hostile prompt/model
   could print it in the visitor's own terminal or send it to OpenRouter; it
@@ -155,8 +156,8 @@ Public replays/simulations (`/lab`, `/lab/my-fast-rlm`,
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | “This page is missing cross-origin isolation” | Visiting via a proxy/preview that strips COOP/COEP, or old deployment | Check headers with curl; deploy latest `main`; use production URL |
-| “This browser does not expose SharedArrayBuffer” | Unsupported/disabled browser | Use recent desktop Chrome/Edge/Firefox; or use replay |
-| Setup times out (240 s) | Slow network / PyPI blocked by a corporate proxy | Retry on another network; use replay |
+| “This browser does not expose SharedArrayBuffer” | Unsupported/disabled browser | Use recent desktop Chrome/Edge/Firefox, or run the CLI locally |
+| Setup times out (240 s) | Slow network / PyPI blocked by a corporate proxy | Retry on another network, or run the CLI locally |
 | `files.pythonhosted.org` blocked by browser extension | CSP or adblock | Temporarily allow the host for this site; do not weaken CSP |
 | Live sandbox closed message | `DEMOS_ENABLED` off or invite env missing | Set both in Vercel and redeploy |
 | 429 “Too many attempts” | Rate limit hit (10 attempts/10 min/IP, 3 unlocks/hr/IP) | Wait for `Retry-After`; rotate invite code if abuse |

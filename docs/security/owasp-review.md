@@ -8,6 +8,11 @@ for its controls and remaining deploy steps.
 
 ## Summary
 
+> Scope update (2026-12-24): the NeuralCode replay, my-fast-rlm trace
+> playground/Pyodide sandbox, and Always On Agent simulator were removed from
+> `/lab` on owner request. Findings below about those removed demos are
+> historical; the live NeuralCode sandbox and RouterAI plan remain.
+
 | Area | Status | Notes |
 |---|---|---|
 | AuthN / AuthZ | ✅ | Invite-only live panel; timing-safe compare; no user accounts or admin routes exposed |
@@ -197,9 +202,9 @@ After:
   isolated; limits are per-warm-instance. The invite code is the primary
   control for the invite-only preview; swap in Upstash/Redis before public
   high-traffic launch.
-- Live sandbox failure modes (CDN blocked, no SharedArrayBuffer, setup
-  timeout, setup error, process exit) all show friendly errors with a link to
-  the replay. Replay is always rendered.
+- The live sandbox failure modes (CDN blocked, no SharedArrayBuffer, setup
+  timeout, setup error, process exit) show friendly errors with a direct
+  reload option and local-run commands.
 - Next.js DoS advisories addressed by the 16.5.3 upgrade. Image optimization
   routes are only used for local OG images; no remote image patterns.
 

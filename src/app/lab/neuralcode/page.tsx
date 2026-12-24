@@ -1,29 +1,28 @@
 import type { Metadata } from "next";
+import { ArrowLeft, Github, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Github } from "lucide-react";
 import { DemoFrame } from "@/components/lab/demo-frame";
+import { LocalRun } from "@/components/lab/local-run";
 import { LiveNeuralCodeSandbox } from "@/components/lab/neuralcode/live-sandbox";
-import { NeuralCodeReplay } from "@/components/lab/neuralcode/replay-player";
 import { SessionBanner } from "@/components/lab/session-banner";
 import { Button } from "@/components/ui/button";
-import { NEURALCODE_SESSION_JSONL } from "@/data/neuralcode-session";
-import { parseNeuralCodeSession } from "@/lib/lab/neuralcode/parse-session";
+import { getLabDemo } from "@/data/lab";
 
 const REPO_URL = "https://github.com/theneelbuilds/NeuralCode";
 
 export const metadata: Metadata = {
-  title: "NeuralCode live sandbox & replay — Lab",
+  title: "NeuralCode live sandbox — Lab",
   description:
-    "Run the real NeuralCode CLI in an invite-only BrowserPod sandbox in your browser, or step through a public recorded session.",
+    "Run the real NeuralCode CLI in an invite-only BrowserPod sandbox in your browser.",
   robots: { index: false, follow: false },
 };
 
-export default async function NeuralCodeReplayPage({
+export default async function NeuralCodePage({
   searchParams,
 }: {
   searchParams: Promise<{ live?: string | string[] }>;
 }) {
-  const session = parseNeuralCodeSession(NEURALCODE_SESSION_JSONL);
+  const demo = getLabDemo("neuralcode");
   const params = await searchParams;
   const liveOpen =
     process.env.DEMOS_ENABLED === "true" &&
@@ -45,82 +44,61 @@ export default async function NeuralCodeReplayPage({
           NeuralCode
         </h1>
         <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
-          A terminal-first coding agent. Start the invite-only live sandbox to
-          drive the real CLI in a tiny toy repo, or step through a recorded
-          session below — no setup required.
+          Start the invite-only live sandbox to drive the real CLI in a tiny
+          toy repo. Closing the tab discards the sandbox.
         </p>
       </header>
 
-      <SessionBanner variant="replay" title="Replay is public; live sandbox is invite-only">
-        The recorded replay below is playback only. The live sandbox runs a
-        real NeuralCode CLI inside a BrowserPod microVM in your tab, using your
-        own OpenRouter key typed hidden inside the terminal.
+      <SessionBanner
+        variant="browser-only"
+        title="Real CLI in a browser sandbox"
+      >
+        The live panel boots a real NeuralCode CLI inside a BrowserPod WASM
+        microVM in this tab — no shell or Python runs on this site&apos;s
+        server. Use your own OpenRouter key typed hidden inside the terminal.
       </SessionBanner>
 
       <DemoFrame
-        title="Live NeuralCode sandbox"
+        title="NeuralCode live sandbox"
         status="live"
         description="Invite-only · BrowserPod WASM microVM running in your browser"
         backHref="/lab"
         backLabel="All demos"
         githubUrl={REPO_URL}
       >
-        <LiveNeuralCodeSandbox
-          liveOpen={liveOpen}
-          closedNotice={closedNotice}
-        />
+        <LiveNeuralCodeSandbox liveOpen={liveOpen} closedNotice={closedNotice} />
       </DemoFrame>
-
-      <div id="neuralcode-replay" className="scroll-mt-6">
-        <DemoFrame
-          title="NeuralCode session replay"
-          status="replay"
-          description="Toy repo: fix a failing coupon test"
-          backHref="/lab"
-          backLabel="All demos"
-          githubUrl={REPO_URL}
-        >
-          <NeuralCodeReplay session={session} />
-        </DemoFrame>
-      </div>
 
       <section className="flex flex-col gap-3 rounded-xl border border-border p-4 text-sm text-muted-foreground">
         <h2 className="text-sm font-semibold text-foreground">
-          What you are watching
+          What runs inside the sandbox
         </h2>
         <p className="leading-relaxed">
-          In the replay, the agent writes a todo plan, runs{" "}
-          <code className="font-mono text-xs text-foreground">pytest -q</code>,
-          reads the failing source, replaces one line, reruns the suite until it
-          passes, and asks to commit. The commit is denied, so nothing leaves
-          the workspace.
+          The sandbox receives the pinned NeuralCode CLI snapshot and toy repo
+          from this site, downloads and SHA-256 verifies the pinned pure-Python
+          packages, then launches the real{" "}
+          <code className="font-mono text-xs text-foreground">neuralcode</code>{" "}
+          CLI in{" "}
+          <code className="font-mono text-xs text-foreground">
+            /home/user/work/toy
+          </code>
+          . The terminal is a real shell, not a scripted animation.
         </p>
         <p className="text-xs leading-relaxed">
-          The replay was captured with the real NeuralCode harness against a
-          local toy repo. A scripted local model endpoint kept the fixture
-          deterministic and free; paths were made repo-relative and no keys are
-          included.
-        </p>
-        <p className="text-xs leading-relaxed">
-          The live sandbox loads BrowserPod&apos;s runtime from its CDN and
-          runs a pinned NeuralCode snapshot in the visitor&apos;s tab. Because
-          BrowserPod&apos;s Python is a 3.12 preview without native extension
-          modules, the browser build uses pinned pure-Python wheels
+          Because BrowserPod&apos;s Python is a 3.12 preview without native
+          extension modules, the browser build uses pinned pure-Python wheels
           (<code className="font-mono text-xs text-foreground">openai 1.30.0</code>,{" "}
           <code className="font-mono text-xs text-foreground">pydantic 1.10.24</code>,
           and pure-Python dependencies) instead of NeuralCode&apos;s local
-          Python 3.14 environment.
+          Python 3.14 environment. Outbound requests are limited to the pinned
+          package downloads during setup and the fixed OpenRouter endpoint
+          afterwards.
         </p>
         <div className="flex flex-wrap gap-2 pt-1">
           <Button asChild size="sm" variant="outline">
-            <Link
-              href={REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <Link href={REPO_URL} target="_blank" rel="noopener noreferrer">
               <Github className="size-4" aria-hidden />
               NeuralCode source
-              <ArrowUpRight className="size-3.5" aria-hidden />
             </Link>
           </Button>
           <Button asChild size="sm" variant="outline">
@@ -130,6 +108,29 @@ export default async function NeuralCodeReplayPage({
             </Link>
           </Button>
         </div>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            Run it locally
+          </h2>
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <ShieldCheck className="size-3.5" aria-hidden />
+            {demo?.runtime ?? "Python 3.14+ · uv"}
+          </p>
+        </div>
+        <LocalRun
+          commands={
+            demo?.localCommands ?? [
+              "git clone https://github.com/theneelbuilds/NeuralCode.git",
+              "cd NeuralCode",
+              "uv sync",
+              "# add BASE_URL, API_KEY and MODEL to .envrc",
+              "uv run --env-file .envrc neuralcode",
+            ]
+          }
+        />
       </section>
     </main>
   );

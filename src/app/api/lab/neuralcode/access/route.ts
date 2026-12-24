@@ -146,7 +146,7 @@ export async function POST(request: Request) {
   if (!isLiveOpen()) {
     return fail(
       403,
-      "The live sandbox is closed right now. Use the replay below.",
+      "The live sandbox is closed right now. Try again later.",
       "closed",
     );
   }
@@ -155,7 +155,7 @@ export async function POST(request: Request) {
   if (!expected) {
     return fail(
       403,
-      "The live sandbox is invite-only. Use the replay below.",
+      "The live sandbox is invite-only. Try again later.",
       "missing_invite_env",
     );
   }
@@ -227,7 +227,7 @@ export async function POST(request: Request) {
   if (!cap.allowed) {
     return fail(
       503,
-      "The live sandbox reached its daily session limit. Try again tomorrow, or use the replay below.",
+      "The live sandbox reached its daily session limit. Try again tomorrow.",
       "daily_cap_reached",
       { "Retry-After": "3600" },
     );

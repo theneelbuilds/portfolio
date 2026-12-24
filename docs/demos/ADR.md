@@ -16,10 +16,13 @@ decisions (2026-12-17 to 2026-12-19) are preserved in `CHECKLIST.md`.
 
 | Demo | Decision | Why |
 |---|---|---|
-| **NeuralCode** | Public recorded replay always visible; invite-only **live** panel runs the real CLI + toy repo in a [BrowserPod](https://browserpod.io) WASM microVM inside the visitor's tab | Arbitrary shell/Python stays off the portfolio server; `$0` server compute; no E2B account/card (E2B can require $5 card verification); fresh ephemeral pod per tab |
-| **my-fast-rlm** | Public trace replay + deterministic mock model + lazy browser Pyodide sandbox in an opaque-origin iframe with its own CSP route | Shows recursive decomposition and Python execution without server CPU or a model key; real CLI still runs locally |
-| **Always On Agent** | Pure client-side React state-machine simulator | Real Telegram/Docker/Tailscale/Claude cannot be safely public; a scripted control room teaches the architecture with zero risk |
+| **NeuralCode** | Invite-only **live** panel runs the real CLI + toy repo in a [BrowserPod](https://browserpod.io) WASM microVM inside the visitor's tab; local run commands below | Arbitrary shell/Python stays off the portfolio server; `$0` server compute; no E2B account/card (E2B can require $5 card verification); fresh ephemeral pod per tab |
 | **RouterAI** | Separate guest-mode deployment planned (`docs/demos/routerai.md`); linked in a new tab, not embedded | Isolates OAuth/DB/Stripe/OpenRouter key from the portfolio; needs its own operator credentials |
+
+Replay/mock/simulator demos (NeuralCode session replay, my-fast-rlm trace
+playground, Always On Agent control room) were removed on owner request
+(2026-12-24) because they were hardcoded frontend simulations rather than the
+real project CLI.
 
 ## Sandbox and network rules
 
@@ -36,10 +39,7 @@ decisions (2026-12-17 to 2026-12-19) are preserved in `CHECKLIST.md`.
   never sent to the portfolio server, cookies/localStorage, or logs.
 - **Pinned artifacts:** NeuralCode commit `e487fab…` (21 files), BrowserPod
   runtime `4.4.0` from BrowserPod's CDN with visible attribution (Community
-  Licence), 23 SHA-256-verified Python artifacts, Pyodide `0.29.3`.
-- **Pyodide isolation:** served at `/lab/rlm-sandbox` from its own CSP route,
-  framed with `sandbox="allow-scripts"` (opaque origin), worker network APIs
-  stubbed, Python network imports blocked, 6 s timeout.
+  Licence), 23 SHA-256-verified Python artifacts.
 - **Kill switch:** `DEMOS_ENABLED=false` closes the gate; active live tabs poll
   status and reload to discard their pod within ~15 s. Closing the tab always
   destroys the pod.
@@ -62,8 +62,8 @@ decisions (2026-12-17 to 2026-12-19) are preserved in `CHECKLIST.md`.
 - BrowserPod Python 3.12 preview has no native extensions; pure-Python wheels
   only, fixed toy repo, no arbitrary repos/uploads.
 - Live sandbox setup takes ~30–40 s and depends on BrowserPod's CDN, PyPI, and
-  OpenRouter free-model availability; all failures fall back to the public
-  replay.
+  OpenRouter free-model availability; failures show a direct-reload error with
+  local-run commands.
 - "1 concurrent / 20 messages per session" cannot be server-enforced for
   in-tab BrowserPod pods; they are pod-per-tab by construction, with no server
   sandbox to cap.

@@ -26,7 +26,7 @@ describe("buildCsp", () => {
   });
 
   test("other lab routes do not inherit the live sandbox allowances", () => {
-    const elsewhere = buildCsp({ nonce: "n", pathname: "/lab/my-fast-rlm" });
+    const elsewhere = buildCsp({ nonce: "n", pathname: "/lab/routerai" });
     expect(elsewhere).not.toContain("openrouter.ai");
     expect(elsewhere).not.toContain("files.pythonhosted.org");
   });
