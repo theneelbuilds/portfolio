@@ -22,7 +22,17 @@ export interface ReplCellViewerProps {
 }
 
 function formatResult(result: unknown): string {
-  if (typeof result === "string") return result;
+  if (typeof result === "string") {
+    try {
+      const parsed: unknown = JSON.parse(result);
+      if (typeof parsed === "object" && parsed !== null) {
+        return JSON.stringify(parsed, null, 2);
+      }
+    } catch {
+      // Not JSON — show the raw string as captured.
+    }
+    return result;
+  }
   try {
     const text = JSON.stringify(result, null, 2);
     return text ?? String(result);
