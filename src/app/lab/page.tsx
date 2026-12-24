@@ -94,8 +94,31 @@ export default function LabPage() {
       </div>
 
       <div className="rounded-xl border border-dashed border-border p-5 text-sm text-muted-foreground">
-        Prefer to run things yourself? Every project card links to its GitHub
-        source, and each demo page has copy-paste local commands.
+        <p>
+          Prefer to run things yourself? Every project card links to its GitHub
+          source, and each demo page has copy-paste local commands.
+        </p>
+        <p className="mt-3 text-xs">
+          Use the demos responsibly — see the{" "}
+          <Link
+            href="https://github.com/NeelContractor/portfolio/blob/main/docs/security/acceptable-use.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            acceptable-use notice
+          </Link>
+          . Found a problem?{" "}
+          <Link
+            href="https://github.com/NeelContractor/portfolio/security/advisories/new"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            Report abuse or a vulnerability
+          </Link>{" "}
+          (never include real keys or private data).
+        </p>
       </div>
     </main>
   );
