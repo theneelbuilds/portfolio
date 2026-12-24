@@ -7,22 +7,15 @@
 export interface CspOptions {
   nonce: string;
   pathname: string;
-  /** Base64 SHA-256 hash (without prefix) for static inline sandbox bootstraps. */
-  rlmSandboxHash?: string;
 }
 
 function isNeuralCodeLive(pathname: string): boolean {
   return pathname === "/lab/neuralcode" || pathname.startsWith("/lab/neuralcode/");
 }
 
-function isRlmPlayground(pathname: string): boolean {
-  return pathname === "/lab/my-fast-rlm" || pathname.startsWith("/lab/my-fast-rlm/");
-}
-
 export function buildCsp(options: CspOptions): string {
-  const { nonce, pathname, rlmSandboxHash } = options;
+  const { nonce, pathname } = options;
   const live = isNeuralCodeLive(pathname);
-  const rlm = isRlmPlayground(pathname);
 
   const scriptSrc = [
     "'self'",
@@ -33,11 +26,6 @@ export function buildCsp(options: CspOptions): string {
     // the BrowserPod runtime module is dynamically imported from.
     "https://rt.browserpod.io",
   ];
-  if (rlm && rlmSandboxHash) {
-    // The Pyodide iframe is srcdoc, so it inherits this policy. Its inline
-    // bootstrap must be explicitly allowed by hash.
-    scriptSrc.push(`'sha256-${rlmSandboxHash}'`);
-  }
 
   const connectSrc = ["'self'"];
   if (live) {

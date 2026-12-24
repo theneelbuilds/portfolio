@@ -10,10 +10,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  RLM_SANDBOX_SRCDOC,
-  RLM_SANDBOX_TIMEOUT_MS,
-} from "@/lib/lab/rlm/sandbox-doc";
+import { RLM_SANDBOX_TIMEOUT_MS } from "@/lib/lab/rlm/sandbox-doc";
 import { cn } from "@/lib/utils";
 
 type SandboxPhase = "idle" | "booting" | "ready" | "failed" | "stopped";
@@ -256,7 +253,7 @@ export function PyodideSandbox({
             ref={iframeRef}
             title="Isolated Python sandbox runner"
             sandbox="allow-scripts"
-            srcDoc={RLM_SANDBOX_SRCDOC}
+            src="/lab/rlm-sandbox"
             referrerPolicy="no-referrer"
             tabIndex={-1}
             aria-hidden="true"

@@ -338,11 +338,14 @@ const IFRAME_BOOT_SCRIPT = String.raw`
 })();
 `;
 
+export const RLM_SANDBOX_CSP =
+  "default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; connect-src https://cdn.jsdelivr.net; worker-src blob:; style-src 'unsafe-inline'; frame-ancestors 'self'";
+
 export const RLM_SANDBOX_SRCDOC = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; connect-src https://cdn.jsdelivr.net; worker-src blob:; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="${RLM_SANDBOX_CSP}">
 </head>
 <body>
 <script>${IFRAME_BOOT_SCRIPT}</script>
@@ -350,11 +353,3 @@ export const RLM_SANDBOX_SRCDOC = `<!doctype html>
 </html>`;
 
 export const RLM_SANDBOX_TIMEOUT_MS = 6000;
-
-/**
- * SHA-256 (base64) of the inline script inside RLM_SANDBOX_SRCDOC. The srcdoc
- * iframe inherits the parent page CSP, so this hash must be allowed in
- * script-src on /lab/my-fast-rlm. tests/rlm.test.ts verifies it stays in sync.
- */
-export const RLM_SANDBOX_SCRIPT_HASH =
-  "vZDPcn/qb9XWOmSjIciHVadG9femP36vBPazveE/WKE=";

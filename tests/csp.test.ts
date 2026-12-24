@@ -25,18 +25,9 @@ describe("buildCsp", () => {
     expect(csp).toContain("worker-src 'self' blob: https://rt.browserpod.io");
   });
 
-  test("rlm route allows the sandbox script by hash and other routes do not", () => {
-    const withHash = buildCsp({
-      nonce: "n",
-      pathname: "/lab/my-fast-rlm",
-      rlmSandboxHash: "hashvalue=",
-    });
-    expect(withHash).toContain("'sha256-hashvalue='");
-    const elsewhere = buildCsp({
-      nonce: "n",
-      pathname: "/lab",
-      rlmSandboxHash: "hashvalue=",
-    });
-    expect(elsewhere).not.toContain("sha256-hashvalue");
+  test("other lab routes do not inherit the live sandbox allowances", () => {
+    const elsewhere = buildCsp({ nonce: "n", pathname: "/lab/my-fast-rlm" });
+    expect(elsewhere).not.toContain("openrouter.ai");
+    expect(elsewhere).not.toContain("files.pythonhosted.org");
   });
 });
