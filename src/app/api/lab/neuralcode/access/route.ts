@@ -8,6 +8,35 @@ export const runtime = "nodejs";
 const MAX_BODY_CHARS = 16 * 1024;
 const NO_STORE = { "Cache-Control": "no-store" };
 
+class BodyTooLargeError extends Error {}
+
+/**
+ * Read a request body without buffering more than `limit` bytes. Prevents a
+ * large payload from being fully materialized in memory just to be rejected.
+ */
+async function readBodyWithLimit(
+  request: Request,
+  limit: number,
+): Promise<string> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let total = 0;
+  let text = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > limit) {
+      await reader.cancel().catch(() => undefined);
+      throw new BodyTooLargeError();
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  text += decoder.decode();
+  return text;
+}
+
 const AccessBodySchema = z
   .object({
     code: z.string().trim().min(1).max(512),
@@ -49,6 +78,21 @@ function hashClientIp(request: Request): string {
   return createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 16);
 }
 
+function isLiveOpen(): boolean {
+  return (
+    process.env.DEMOS_ENABLED === "true" &&
+    Boolean(process.env.LIVE_NEURALCODE_INVITE_CODE)
+  );
+}
+
+/** Lightweight status probe used by the client to honor the kill switch. */
+export function GET() {
+  return NextResponse.json(
+    { ok: true, live: isLiveOpen() },
+    { headers: NO_STORE },
+  );
+}
+
 export async function POST(request: Request) {
   const startedAt = Date.now();
   const ipHash = hashClientIp(request);
@@ -77,11 +121,11 @@ export async function POST(request: Request) {
     return deny(status, message, extraHeaders);
   };
 
-  if (process.env.DEMOS_ENABLED !== "true") {
+  if (!isLiveOpen()) {
     return fail(
       403,
       "The live sandbox is closed right now. Use the replay below.",
-      "disabled",
+      "closed",
     );
   }
 
@@ -116,12 +160,12 @@ export async function POST(request: Request) {
 
   let text: string;
   try {
-    text = await request.text();
-  } catch {
+    text = await readBodyWithLimit(request, MAX_BODY_CHARS);
+  } catch (error) {
+    if (error instanceof BodyTooLargeError) {
+      return fail(413, "Request body is too large.", "body_too_large");
+    }
     return fail(400, "Could not read the invite code.", "read_error");
-  }
-  if (text.length > MAX_BODY_CHARS) {
-    return fail(413, "Request body is too large.", "body_too_large");
   }
 
   let body: unknown;

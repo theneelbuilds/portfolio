@@ -18,8 +18,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function NeuralCodeReplayPage() {
+export default async function NeuralCodeReplayPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ live?: string | string[] }>;
+}) {
   const session = parseNeuralCodeSession(NEURALCODE_SESSION_JSONL);
+  const params = await searchParams;
+  const liveOpen =
+    process.env.DEMOS_ENABLED === "true" &&
+    Boolean(process.env.LIVE_NEURALCODE_INVITE_CODE);
+  const closedNotice = params.live === "closed";
 
   return (
     <main className="flex flex-col gap-6">
@@ -56,7 +65,10 @@ export default function NeuralCodeReplayPage() {
         backLabel="All demos"
         githubUrl={REPO_URL}
       >
-        <LiveNeuralCodeSandbox />
+        <LiveNeuralCodeSandbox
+          liveOpen={liveOpen}
+          closedNotice={closedNotice}
+        />
       </DemoFrame>
 
       <div id="neuralcode-replay" className="scroll-mt-6">

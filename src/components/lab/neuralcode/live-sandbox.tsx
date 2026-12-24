@@ -61,7 +61,15 @@ const PHASE_ORDER: Record<LivePhase, number> = {
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-export function LiveNeuralCodeSandbox() {
+export interface LiveNeuralCodeSandboxProps {
+  liveOpen: boolean;
+  closedNotice?: boolean;
+}
+
+export function LiveNeuralCodeSandbox({
+  liveOpen,
+  closedNotice = false,
+}: LiveNeuralCodeSandboxProps) {
   const inviteInputId = useId();
   const inviteHelpId = useId();
   const [inviteCode, setInviteCode] = useState("");
@@ -80,6 +88,37 @@ export function LiveNeuralCodeSandbox() {
       mountedRef.current = false;
     };
   }, []);
+
+  // Honor the server-side kill switch during an active session. Because the
+  // pod runs entirely in this tab, only a reload can tear it down; the proxy
+  // blocks new unlocks and this poll reloads existing tabs when the flag flips.
+  useEffect(() => {
+    if (!unlocked || !liveOpen) return;
+    let cancelled = false;
+    const check = async () => {
+      try {
+        const response = await fetch("/api/lab/neuralcode/access", {
+          method: "GET",
+          cache: "no-store",
+          credentials: "omit",
+        });
+        const payload = (await response.json().catch(() => null)) as
+          | { live?: boolean }
+          | null;
+        if (!cancelled && payload?.live === false) {
+          window.location.replace("/lab/neuralcode?live=closed");
+        }
+      } catch {
+        // Transient network error: keep the session and retry on next poll.
+      }
+    };
+    const interval = window.setInterval(() => void check(), 15_000);
+    void check();
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, [unlocked, liveOpen]);
 
   async function handleUnlock(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -210,7 +249,31 @@ export function LiveNeuralCodeSandbox() {
         </ul>
       </div>
 
-      {!unlocked ? (
+      {closedNotice && (
+        <div
+          role="alert"
+          className="flex flex-col gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-900 dark:text-amber-200"
+        >
+          <p className="font-medium">Live sandbox closed</p>
+          <p className="leading-relaxed">
+            The operator closed the live sandbox while you were using it, so
+            this tab was reset and the in-browser pod was discarded. Use the
+            public replay below, or try again later.
+          </p>
+        </div>
+      )}
+
+      {!liveOpen ? (
+        <div className="flex flex-col gap-1.5 rounded-lg border border-border bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground">
+          <p className="font-medium text-foreground">
+            Live sandbox is closed right now
+          </p>
+          <p>
+            The invite-only BrowserPod panel is disabled by the operator. The
+            recorded replay below is always available.
+          </p>
+        </div>
+      ) : !unlocked ? (
         <form
           onSubmit={handleUnlock}
           className="flex flex-col gap-2 rounded-lg border border-border bg-muted/30 p-3"
