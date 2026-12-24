@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { DailyCap } from "@/lib/lab/daily-cap";
 import { RateLimiter } from "@/lib/lab/rate-limit";
 
 export const runtime = "nodejs";
@@ -9,6 +10,9 @@ const MAX_BODY_CHARS = 16 * 1024;
 const NO_STORE = { "Cache-Control": "no-store" };
 
 class BodyTooLargeError extends Error {}
+class BodyTimeoutError extends Error {}
+
+const BODY_READ_TIMEOUT_MS = 10_000;
 
 /**
  * Read a request body without buffering more than `limit` bytes. Prevents a
@@ -23,18 +27,28 @@ async function readBodyWithLimit(
   const decoder = new TextDecoder();
   let total = 0;
   let text = "";
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > limit) {
-      await reader.cancel().catch(() => undefined);
-      throw new BodyTooLargeError();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    void reader.cancel().catch(() => undefined);
+  }, BODY_READ_TIMEOUT_MS);
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (timedOut) throw new BodyTimeoutError();
+      if (done) break;
+      total += value.byteLength;
+      if (total > limit) {
+        await reader.cancel().catch(() => undefined);
+        throw new BodyTooLargeError();
+      }
+      text += decoder.decode(value, { stream: true });
     }
-    text += decoder.decode(value, { stream: true });
+    text += decoder.decode();
+    return text;
+  } finally {
+    clearTimeout(timer);
   }
-  text += decoder.decode();
-  return text;
 }
 
 const AccessBodySchema = z
@@ -49,7 +63,15 @@ const AccessBodySchema = z
  * note before high-traffic launch.
  */
 const ipLimiter = new RateLimiter({ limit: 10, windowMs: 10 * 60 * 1000 });
+const sessionLimiter = new RateLimiter({ limit: 3, windowMs: 60 * 60 * 1000 });
 const globalLimiter = new RateLimiter({ limit: 120, windowMs: 60 * 60 * 1000 });
+
+function dailyUnlockLimit(): number {
+  const parsed = Number(process.env.LAB_DAILY_UNLOCK_CAP ?? "200");
+  return Number.isFinite(parsed) && parsed >= 1 ? Math.floor(parsed) : 200;
+}
+
+const dailyUnlockCap = new DailyCap({ limit: dailyUnlockLimit() });
 
 function deny(
   status: number,
@@ -165,6 +187,9 @@ export async function POST(request: Request) {
     if (error instanceof BodyTooLargeError) {
       return fail(413, "Request body is too large.", "body_too_large");
     }
+    if (error instanceof BodyTimeoutError) {
+      return fail(408, "Request timed out.", "body_timeout");
+    }
     return fail(400, "Could not read the invite code.", "read_error");
   }
 
@@ -185,6 +210,37 @@ export async function POST(request: Request) {
       401,
       "That invite code is not valid.",
       "invalid_code",
+    );
+  }
+
+  const sessionLimit = sessionLimiter.check(ipHash);
+  if (!sessionLimit.allowed) {
+    return fail(
+      429,
+      "This connection already unlocked the live sandbox 3 times in the last hour. Try again later.",
+      "session_rate_limited",
+      { "Retry-After": String(sessionLimit.retryAfterSeconds) },
+    );
+  }
+
+  const cap = dailyUnlockCap.record();
+  if (!cap.allowed) {
+    return fail(
+      503,
+      "The live sandbox reached its daily session limit. Try again tomorrow, or use the replay below.",
+      "daily_cap_reached",
+      { "Retry-After": "3600" },
+    );
+  }
+  if (cap.alert) {
+    console.warn(
+      JSON.stringify({
+        event: "lab.neuralcode.cap_alert",
+        at: new Date().toISOString(),
+        thresholdPercent: cap.alert,
+        count: cap.count,
+        limit: cap.limit,
+      }),
     );
   }
 
