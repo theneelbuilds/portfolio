@@ -2,7 +2,7 @@
 
 > **Goal:** an interviewer can try every project from the portfolio in under 60 seconds — no clone, no `uv sync`, no Docker, no trust in my laptop. Replays need no key; the live NeuralCode terminal takes the visitor's own throwaway API key inside the sandbox terminal.
 
-- [x] NeuralCode live sandbox route is invite-only; the old replay, my-fast-rlm trace playground and Always On Agent control-room simulator were removed on owner request (2026-12-24) because they were playback/simulation UI rather than the real project CLI. Only live BrowserPod NeuralCode and the RouterAI coming-soon entry remain in `/lab`.
+- Stage 3–5 replay/simulator logic was removed on owner request; my-fast-rlm and Always On Agent remain listed in `/lab` as Coming soon pages with project pointers and local run commands only (no fake/simulated UI). Only NeuralCode has a real BrowserPod live sandbox.
 - **Status:** local build complete for the live NeuralCode sandbox. Stage 6 RouterAI separate deployment and Stage 7 production deploy + real throwaway-key check remain operator-only. Stages 3–5 replay/simulator items below are historical and have been removed from the codebase.
 - **Owner:** Neel
 - **Last updated:** 2026-12-24

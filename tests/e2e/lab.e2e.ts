@@ -1,16 +1,20 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Project Lab index", () => {
-  test("lists the live sandbox and coming-soon demo", async ({ page }) => {
+  test("lists the live sandbox and local-only projects", async ({ page }) => {
     await page.goto("/lab");
     await expect(
       page.getByRole("heading", { name: "Project Lab" }),
     ).toBeVisible();
 
-    await expect(
-      page.getByRole("heading", { name: "NeuralCode" }),
-    ).toBeVisible();
-    await expect(page.getByRole("heading", { name: "RouterAI" })).toBeVisible();
+    for (const title of [
+      "NeuralCode",
+      "my-fast-rlm",
+      "Always On Agent",
+      "RouterAI",
+    ]) {
+      await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    }
     await expect(page.getByText("Live", { exact: true }).first()).toBeVisible();
     await expect(
       page.getByText("Coming soon", { exact: true }).first(),
@@ -81,23 +85,55 @@ test.describe("NeuralCode demo", () => {
   });
 });
 
-test.describe("removed demo routes", () => {
-  test("old replay/playground/simulator routes are gone", async ({ page }) => {
-    for (const path of [
-      "/lab/my-fast-rlm",
-      "/lab/always-on-agent",
-      "/lab/rlm-sandbox",
-    ]) {
-      const response = await page.goto(path);
-      expect(response?.status(), path).toBe(404);
+test.describe("projects without a browser sandbox", () => {
+  test("my-fast-rlm and Always On Agent pages show overview and local commands", async ({
+    page,
+  }) => {
+    const expectations = [
+      {
+        path: "/lab/my-fast-rlm",
+        title: "my-fast-rlm",
+        command: "uv run fast-rlm",
+      },
+      {
+        path: "/lab/always-on-agent",
+        title: "Always On Agent",
+        command: "docker compose up -d",
+      },
+    ];
+
+    for (const item of expectations) {
+      const response = await page.goto(item.path);
+      expect(response?.status(), item.path).toBe(200);
+      await expect(
+        page.getByRole("heading", { name: item.title, exact: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByText("No browser sandbox yet", { exact: true }),
+      ).toBeVisible();
+      await expect(page.getByText("What to try")).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "Run it locally" }),
+      ).toBeVisible();
+      await expect(page.locator("body")).toContainText(item.command);
     }
+  });
+
+  test("removed rlm sandbox route is gone", async ({ page }) => {
+    const response = await page.goto("/lab/rlm-sandbox");
+    expect(response?.status()).toBe(404);
   });
 });
 
 test.describe("responsive layout", () => {
   test("no horizontal overflow at 390px on demo pages", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    for (const path of ["/lab", "/lab/neuralcode"]) {
+    for (const path of [
+      "/lab",
+      "/lab/neuralcode",
+      "/lab/my-fast-rlm",
+      "/lab/always-on-agent",
+    ]) {
       await page.goto(path);
       const overflow = await page.evaluate(
         () =>

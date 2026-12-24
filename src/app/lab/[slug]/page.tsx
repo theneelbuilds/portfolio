@@ -73,10 +73,15 @@ export default async function LabDemoPage({
         <div className="flex gap-3 rounded-xl border border-border bg-muted/40 p-4">
           <Clock className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden />
           <div className="flex flex-col gap-1 text-sm">
-            <p className="font-medium text-foreground">Demo in progress</p>
+            <p className="font-medium text-foreground">
+              No browser sandbox yet
+            </p>
             <p className="text-muted-foreground">
-              Planned format: {demo.plannedFormat}. Until it is live, you can
-              run the real project locally with the commands below.
+              This project does not have an in-browser demo. Run the real
+              project locally with the commands below.
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {demo.plannedFormat}
             </p>
           </div>
         </div>
@@ -93,7 +98,7 @@ export default async function LabDemoPage({
 
       <section className="flex flex-col gap-3">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-          What you&apos;ll be able to try
+          What to try
         </h2>
         <ul className="grid gap-2">
           {demo.whatToTry.map((item) => (

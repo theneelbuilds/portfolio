@@ -9,10 +9,13 @@ install.
 | Demo | Route | Label | What runs | What to try |
 |---|---|---|---|---|
 | **NeuralCode** | [`/lab/neuralcode`](src/app/lab/neuralcode/page.tsx) | **Live** invite-only | Real NeuralCode CLI + toy repo running inside a [BrowserPod](https://browserpod.io) WASM microVM in your browser tab | Unlock with the invite code, paste a hidden throwaway OpenRouter key, and ask `fix the failing test in coupon.py` |
-| **RouterAI** | External guest deployment (see [`docs/demos/routerai.md`](docs/demos/routerai.md)) | Guest demo (separate deploy) | Real chat app in a separate deployment with guest sessions and caps | Pick a model and send a message (link is added once the separate Vercel project is deployed) |
+| **my-fast-rlm** | [`/lab/my-fast-rlm`](src/app/lab/[slug]/page.tsx) | **Coming soon** — local CLI | No browser sandbox yet; title, project pointers, and copy-paste local run commands | Clone and run the real `fast-rlm` CLI locally |
+| **Always On Agent** | [`/lab/always-on-agent`](src/app/lab/[slug]/page.tsx) | **Coming soon** — local stack | No browser sandbox yet; title, project pointers, and copy-paste local run commands | Clone and run the real stack locally with Docker |
+| **RouterAI** | External guest deployment (see [`docs/demos/routerai.md`](docs/demos/routerai.md)) | **Coming soon** — separate deploy | Real chat app in a separate deployment with guest sessions and caps | Pick a model and send a message (link is added once the separate Vercel project is deployed) |
 
 The live NeuralCode page includes copy-paste local run commands, source links,
-and a clear status when the live sandbox is closed or can’t start.
+and a clear status when the live sandbox is closed or can’t start. Projects
+without a browser sandbox show a project overview and local run commands only.
 
 ### Safety and privacy
 

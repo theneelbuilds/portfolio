@@ -51,6 +51,62 @@ export const LAB_DEMOS: readonly LabDemo[] = [
     ],
   },
   {
+    slug: "my-fast-rlm",
+    projectTitle: "my-fast-rlm",
+    title: "my-fast-rlm",
+    tagline: "Recursive Language Models with a visible REPL and budget",
+    status: "coming soon",
+    plannedFormat: "Local CLI — no browser sandbox yet",
+    summary:
+      "A lightweight Recursive Language Model framework. An LLM writes Python in a persistent REPL, spawns subagents, and keeps subagent output outside its own context window while tracking depth, call, token, and dollar budgets.",
+    whatToTry: [
+      "Watch a model decompose a long document through recursive Python cells",
+      "Spawn subagents that return compact variables instead of full transcripts",
+      "Cap runs with depth, call, token, and cost budgets",
+      "Inspect the JSONL trace and resume sessions with custom tools or MCP",
+    ],
+    runtime: "Python 3.11+ · Deno 2 · optional Bun for the TUI",
+    safetyNote:
+      "No browser demo is hosted for this project yet. This page only shows how to run the real CLI locally; nothing from my-fast-rlm executes on this site.",
+    githubUrl: "https://github.com/theneelbuilds/my-fast-rlm",
+    demoHref: "/lab/my-fast-rlm",
+    localCommands: [
+      "git clone https://github.com/theneelbuilds/my-fast-rlm.git",
+      "cd my-fast-rlm",
+      "uv pip install -e .",
+      "export RLM_MODEL_API_KEY=sk-or-...",
+      'uv run fast-rlm "Generate 50 fruits and count number of r"',
+    ],
+  },
+  {
+    slug: "always-on-agent",
+    projectTitle: "Always On Agent",
+    title: "Always On Agent",
+    tagline: "An always-on personal agent built around an inbox and control plane",
+    status: "coming soon",
+    plannedFormat: "Local self-hosted stack — no browser sandbox yet",
+    summary:
+      "A self-hosted personal agent that routes Telegram or terminal messages through a SQLite inbox, a worker, and an outbox. It supports timers, approvals, persistent memory, a nightly memory consolidation job, and pluggable Claude Code or OpenCode execution.",
+    whatToTry: [
+      "Send a Telegram or terminal message through the inbox → worker → outbox flow",
+      "Schedule timers and cron jobs that trigger agent runs",
+      "Approve or deny risky actions like git pushes and deploys",
+      "Inspect memory files, nightly consolidation, and redacted secrets",
+    ],
+    runtime: "Python · SQLite · Docker · Telegram · MCP",
+    safetyNote:
+      "No browser demo is hosted for this project yet. This page only shows how to run the real stack locally; no Telegram bot, container, or credentials of this project run on this site.",
+    githubUrl: "https://github.com/theneelbuilds/always-on-agent",
+    demoHref: "/lab/always-on-agent",
+    localCommands: [
+      "git clone https://github.com/theneelbuilds/always-on-agent.git",
+      "cd always-on-agent",
+      "# follow ONBOARDING.md, then:",
+      "./setup",
+      "docker compose up -d",
+    ],
+  },
+  {
     slug: "routerai",
     projectTitle: "RouterAI",
     title: "RouterAI",

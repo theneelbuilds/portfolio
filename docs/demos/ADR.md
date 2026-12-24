@@ -22,7 +22,9 @@ decisions (2026-12-17 to 2026-12-19) are preserved in `CHECKLIST.md`.
 Replay/mock/simulator demos (NeuralCode session replay, my-fast-rlm trace
 playground, Always On Agent control room) were removed on owner request
 (2026-12-24) because they were hardcoded frontend simulations rather than the
-real project CLI.
+real project CLI. my-fast-rlm and Always On Agent are listed again as
+**Coming soon** pages with project pointers and local run commands only; they
+have no browser sandbox until real CLI sandboxing exists.
 
 ## Sandbox and network rules
 
