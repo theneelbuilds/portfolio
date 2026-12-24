@@ -8,6 +8,7 @@ test.describe("Project Lab index", () => {
     ).toBeVisible();
 
     for (const title of [
+      "neural-swarms",
       "NeuralCode",
       "my-fast-rlm",
       "Always On Agent",
@@ -86,10 +87,15 @@ test.describe("NeuralCode demo", () => {
 });
 
 test.describe("projects without a browser sandbox", () => {
-  test("my-fast-rlm and Always On Agent pages show overview and local commands", async ({
+  test("local-only project pages show overview and local commands", async ({
     page,
   }) => {
     const expectations = [
+      {
+        path: "/lab/neural-swarms",
+        title: "neural-swarms",
+        command: "neural-swarm init",
+      },
       {
         path: "/lab/my-fast-rlm",
         title: "my-fast-rlm",
@@ -131,6 +137,7 @@ test.describe("responsive layout", () => {
     for (const path of [
       "/lab",
       "/lab/neuralcode",
+      "/lab/neural-swarms",
       "/lab/my-fast-rlm",
       "/lab/always-on-agent",
     ]) {

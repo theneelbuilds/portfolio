@@ -23,6 +23,34 @@ export interface LabDemo {
 
 export const LAB_DEMOS: readonly LabDemo[] = [
   {
+    slug: "neural-swarms",
+    projectTitle: "neural-swarms",
+    title: "neural-swarms",
+    tagline: "A harness that gives birth to swarms of coding agents",
+    status: "coming soon",
+    plannedFormat: "Local CLI — no browser sandbox yet",
+    summary:
+      "A minimal harness that gives birth to swarms of coding agents. Describe a problem, and the neural-swarm-god agent designs a team of agents for it; the harness launches them, enforces messaging, folder and token rules, and records everything they do.",
+    whatToTry: [
+      "Ask a coding agent to design a swarm for a problem and validate the YAML",
+      "Launch agents that coordinate through messages and shared folders",
+      "Watch a run live in the local dashboard at http://localhost:8642",
+      "Budget each agent and the whole swarm with token limits",
+    ],
+    runtime:
+      "Python 3.12+ · uv · Claude Code, Codex, OpenCode or Antigravity",
+    safetyNote:
+      "No browser demo is hosted for this project yet. This page only shows how to run the real CLI locally; nothing from neural-swarms executes on this site.",
+    githubUrl: "https://github.com/theneelbuilds/neural-swarms",
+    demoHref: "/lab/neural-swarms",
+    localCommands: [
+      "uv tool install git+https://github.com/theneelbuilds/neural-swarms",
+      "neural-swarm init        # installs the neural-swarm-god skill",
+      "neural-swarm providers   # set up the agents you want to use",
+      "# open a supported coding agent in your project and ask for a swarm",
+    ],
+  },
+  {
     slug: "neuralcode",
     projectTitle: "NeuralCode",
     title: "NeuralCode",
