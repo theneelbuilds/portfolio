@@ -5,6 +5,7 @@ const baseURL = "http://127.0.0.1:3101";
 
 export default defineConfig({
   testDir: "./tests/e2e",
+  testMatch: "**/*.e2e.ts",
   fullyParallel: false,
   workers: 1,
   timeout: 90_000,
