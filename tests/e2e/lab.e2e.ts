@@ -19,6 +19,17 @@ test.describe("Project Lab index", () => {
 });
 
 test.describe("NeuralCode demo", () => {
+  test("navigating from /lab loads the isolated live sandbox document", async ({
+    page,
+  }) => {
+    await page.goto("/lab");
+    await page.getByRole("link", { name: /NeuralCode/ }).first().click();
+    await page.waitForURL("**/lab/neuralcode");
+    await expect
+      .poll(() => page.evaluate(() => window.crossOriginIsolated))
+      .toBe(true);
+  });
+
   test("public replay works and the invite gate rejects/accepts codes", async ({
     page,
   }) => {

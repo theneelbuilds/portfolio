@@ -301,7 +301,7 @@ export async function startBrowserPodSession(
 ): Promise<number> {
   if (!window.crossOriginIsolated) {
     throw new Error(
-      "This page is missing cross-origin isolation, so BrowserPod cannot start. Use the replay below or open the latest production deployment.",
+      "This page is missing cross-origin isolation, so BrowserPod cannot start. Reload the page directly (not via client-side navigation), or use the replay below.",
     );
   }
   if (typeof SharedArrayBuffer === "undefined") {

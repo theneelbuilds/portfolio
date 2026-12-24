@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
 import { DemoStatusBadge } from "@/components/lab/demo-status-badge";
+import { LabLink } from "@/components/lab/lab-link";
 import { LAB_DEMOS } from "@/data/lab";
 
 export const metadata: Metadata = {
@@ -43,7 +44,7 @@ export default function LabPage() {
 
       <div className="flex flex-col gap-4">
         {LAB_DEMOS.map((demo) => (
-          <Link
+          <LabLink
             key={demo.slug}
             href={demo.demoHref}
             className="group flex flex-col rounded-xl border border-border p-5 transition-all hover:ring-2 hover:ring-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -89,7 +90,7 @@ export default function LabPage() {
                 ))}
               </ul>
             </div>
-          </Link>
+          </LabLink>
         ))}
       </div>
 

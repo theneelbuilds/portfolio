@@ -433,7 +433,17 @@ export function LiveNeuralCodeSandbox({
           >
             <p className="font-medium">Live sandbox could not start</p>
             <p className="leading-relaxed">{run.message}</p>
-            <p>
+            <p className="flex flex-wrap gap-x-3 gap-y-1">
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className={cn(
+                  "font-medium underline underline-offset-4",
+                  FOCUS_RING,
+                )}
+              >
+                Reload this page directly
+              </button>
               <a
                 href="#neuralcode-replay"
                 className="font-medium underline underline-offset-4"

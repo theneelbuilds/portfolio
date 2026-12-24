@@ -3,6 +3,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { DemoStatusBadge } from "@/components/lab/demo-status-badge";
+import { LabLink } from "@/components/lab/lab-link";
 import type { DemoStatus } from "@/data/lab";
 import { cn } from "@/lib/utils";
 import { ArrowRight, ArrowUpRight, Play } from "lucide-react";
@@ -148,7 +149,7 @@ export function ProjectCard({
           </div>
         )}
         {demo && (
-          <Link
+          <LabLink
             href={demo.href}
             aria-label={`Try ${title} in the browser`}
             className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -156,7 +157,7 @@ export function ProjectCard({
             <Play className="size-3.5" aria-hidden />
             Try it
             <ArrowRight className="size-3.5" aria-hidden />
-          </Link>
+          </LabLink>
         )}
       </div>
     </div>
