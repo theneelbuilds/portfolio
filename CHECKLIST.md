@@ -2,7 +2,7 @@
 
 > **Goal:** an interviewer can try every project from the portfolio in under 60 seconds — no clone, no `uv sync`, no Docker, no trust in my laptop. Replays need no key; the live NeuralCode terminal takes the visitor's own throwaway API key inside the sandbox terminal.
 
-- **Status:** building (Stages 1–4 done; NeuralCode replay + invite-only live BrowserPod preview shipped; my-fast-rlm trace playground with deterministic mock model and browser Pyodide sandbox shipped; remaining Stage 7 hardening and Stages 5–6, 8–9 pending)
+- **Status:** local build complete. Stages 0–5, local Stage 7 hardening/tests, Stage 8 local hardening, and Stage 9 docs/processes are done. Remaining are production-only steps that need operator credentials or external deployments: Stage 6 RouterAI separate deploy, Stage 7 Vercel deploy + real throwaway-key turn, and Firefox/Safari device verification. See the Progress table for exact gaps.
 - **Owner:** Neel
 - **Last updated:** 2026-12-24
 - **Repo:** `theneelbuilds/portfolio` (Next.js 16, App Router)
@@ -181,7 +181,7 @@ No shell, Python, or model call runs on the portfolio server. The visitor's key 
 |---|---|
 | Portfolio → `/lab` (Phase 1) | Same origin is acceptable **only because nothing executes server-side and no secret exists there**. Replay text is sanitized; Pyodide (if used) runs in a sandboxed iframe with an opaque origin. |
 | Portfolio page → BrowserPod sandbox (Phase 3) | WASM microVM in the visitor's tab, loaded from BrowserPod's CDN. The shell and Python never run on the portfolio origin. COOP/COEP is scoped to `/lab/neuralcode`; a guarded fetch allowlist limits network by phase. |
-| Browser → lab API | Same-origin `POST /api/lab/neuralcode/access` checks `DEMOS_ENABLED` + invite code with a timing-safe compare; responses are `no-store`; no Neel secrets returned. Turnstile/rate limits remain Stage 8 hardening. |
+| Browser → lab API | Same-origin `POST /api/lab/neuralcode/access` checks `DEMOS_ENABLED` + invite code with a timing-safe compare; responses are `no-store`; no Neel secrets returned. Hardened in Stage 8 with Zod validation, 16 KB body cap, 10 s read timeout, rate limits, and daily unlock cap with alerts. |
 | Lab API → sandbox | None: BrowserPod runs client-side with no account/API key and there is no server sandbox to control. The server only verifies the invite code. |
 | Sandbox → model API | Guarded fetch allowlist: setup phase `GET files.pythonhosted.org/packages/*` only; session phase `POST openrouter.ai/api/v1/chat/completions` only; HTTPS, default port, no userinfo, redirects error. Fixed base URL/model, no user-supplied URLs. The visitor's key lives only in the pod's terminal env, is never logged by our app, and dies with the tab. |
 | RouterAI demo → DB | Separate database. No real user data. Ephemeral rows. |
@@ -225,7 +225,7 @@ Running the shell and Python inside BrowserPod's WASM microVM keeps arbitrary co
 | Supply-chain compromise | High | Lockfiles, pinned snapshot + SHA-256 downloads from pinned URLs, BrowserPod CDN version pinned `4.4.0`, Dependabot, `bun audit`, least-privilege CI token |
 | Abuse for illegal content | Medium | Model provider moderation, acceptable-use notice, report link, ban list |
 | DoS on portfolio | Medium | Demos load statically; live sandbox compute is local to visitor tab; API route is tiny; rate limits planned Stage 8 |
-| Clickjacking / framing | Medium | `X-Frame-Options: DENY` globally; no third-party iframes used by the live sandbox |
+| Clickjacking / framing | Medium | `X-Frame-Options: SAMEORIGIN` (so `/lab/rlm-sandbox` can frame itself) + CSP `frame-ancestors 'none'` on main pages; sandbox route uses `frame-ancestors 'self'` |
 
 ---
 
@@ -240,7 +240,7 @@ Running the shell and Python inside BrowserPod's WASM microVM keeps arbitrary co
 - [x] Set the monthly budget ceiling: **$0/month** (no card or payment of any kind; free tiers only).
 - [x] Decide public vs invite-only: **static demos public, anything live/paid invite-only**.
 - [x] Decide BYOK: **enabled only for the live sandbox** — visitor's key typed inside the sandbox terminal hidden prompt; static demos need no key.
-- [ ] Write the one-page threat model + acceptable-use notice.
+- [x] Write the one-page threat model + acceptable-use notice. (`docs/security/threat-model.md`, `docs/security/acceptable-use.md`)
 - [x] Add `.env.example` with every variable name and no values.
 - [x] Add a `DEMOS_ENABLED=false` flag and document the kill switch.
 
@@ -395,27 +395,27 @@ Running the shell and Python inside BrowserPod's WASM microVM keeps arbitrary co
 **Risk:** low (pure client-side simulation).
 **Files:** `src/app/lab/always-on/*`, `src/components/lab/always-on/*`, `src/lib/lab/always-on-machine.ts`
 
-- [ ] Model the system as a state machine: inbox → worker → runner → outbox, plus scheduler and approvals.
-- [ ] Build the Telegram-like chat pane with typing indicator and message status.
-- [ ] Build the ops sidebar: queue depth, next timer, last dream, engine (Claude/OpenCode), uptime.
-- [ ] Add 3 scripted scenarios: morning brief, schedule a reminder, deploy with approval.
-- [ ] Add a fake clock (1× / 60× / 1440×) so timers and crons visibly fire.
-- [ ] Add the approvals flow: `git push` / deploy → Approve/Deny → consequence + audit line.
-- [ ] Add memory viewer (markdown files) and a nightly "dream" diff.
-- [ ] Add a secrets page with redacted values and a "the agent never sees the value" explainer.
-- [ ] Add an architecture diagram that highlights the active hop during the simulation.
-- [ ] Add reset and "what is simulated" panel.
+- [x] Model the system as a state machine: inbox → worker → runner → outbox, plus scheduler and approvals. (`e4dccbf`)
+- [x] Build the Telegram-like chat pane with typing indicator and message status. (`83c0e5f`)
+- [x] Build the ops sidebar: queue depth, next timer, last dream, engine (Claude/OpenCode), uptime. (`34ca557`)
+- [x] Add 3 scripted scenarios: morning brief, schedule a reminder, deploy with approval. (`e4dccbf`)
+- [x] Add a fake clock (1× / 60× / 1440×) so timers and crons visibly fire. (`83c0e5f`)
+- [x] Add the approvals flow: `git push` / deploy → Approve/Deny → consequence + audit line. (`83c0e5f`)
+- [x] Add memory viewer (markdown files) and a nightly "dream" diff. (`7beeacf`)
+- [x] Add a secrets page with redacted values and a "the agent never sees the value" explainer. (`7beeacf`)
+- [x] Add an architecture diagram that highlights the active hop during the simulation. (`9cd766e`)
+- [x] Add reset and "what is simulated" panel. (`83c0e5f`, `69cd40f`)
 
-**Gate:** the diagram and the chat stay in sync; every scenario is completable with keyboard only.
-**Commits:**
-1. `feat(always-on): add simulation state machine`
-2. `feat(always-on): add telegram-style chat pane`
-3. `feat(always-on): add ops sidebar and fake clock`
-4. `feat(always-on): add timer and cron scenarios`
-5. `feat(always-on): add approvals flow`
-6. `feat(always-on): add memory and dream viewer`
-7. `feat(always-on): add secrets explainer`
-8. `feat(always-on): add live architecture diagram`
+**Gate:** ✅ diagram and chat stay in sync; every scenario is completable with keyboard only; page at `/lab/always-on-agent` with pure local React state (no Telegram/Docker/MCP/model/secrets). Simulator tests cover scenarios/approval/reset in `tests/always-on.test.ts`, and Playwright covers mouse + keyboard-only flows. **Commits:** `e4dccbf`, `9cd766e`, `34ca557`, `7beeacf`, `83c0e5f`, `69cd40f`.
+
+### Stage 5 shipped commits (adapted names)
+
+1. `e4dccbf` `feat(always-on): add simulation state machine and scenarios`
+2. `9cd766e` `feat(always-on): add architecture diagram`
+3. `34ca557` `feat(always-on): add ops sidebar and audit log`
+4. `7beeacf` `feat(always-on): add memory, dream, and secrets panels`
+5. `83c0e5f` `feat(always-on): add control-room simulator`
+6. `69cd40f` `feat(lab): add Always On Agent lab page`
 
 ---
 
@@ -437,14 +437,15 @@ Running the shell and Python inside BrowserPod's WASM microVM keeps arbitrary co
 - [ ] Link from the portfolio card; add `frame-ancestors` if embedding (prefer new tab).
 
 **Gate:** 20 consecutive guest chats work; kill switch stops new messages within 60s; no secret appears in the client bundle.
+**Status:** ⬜ **blocked on external deployment.** The separate RouterAI repository exists upstream (`github.com/neelbuilds/RouterAI` / `NeelContractor/RouterAI`), but demo-mode changes/deploy need operator credentials (separate Vercel project, Neon/Vercel Postgres, OpenRouter free key, Cloudflare Turnstile). Implementation checklist, env vars, cap design, deploy steps, and gate checks are written in `docs/demos/routerai.md`. The portfolio card remains `Coming soon` and links to GitHub; Playwright covers the guest flow behind `ROUTERAI_DEMO_URL` and skips without it.
 **Commits:**
-1. `feat(demo): add guest session mode`
-2. `feat(demo): seed models and conversations`
-3. `feat(demo): add turnstile and rate limits`
-4. `feat(demo): disable paid and destructive features`
-5. `feat(demo): add spend circuit breaker`
-6. `chore(deploy): add demo environment and health check`
-7. `docs(routerai): add demo runbook and kill switch`
+1. `feat(demo): add guest session mode` (in RouterAI repo)
+2. `feat(demo): seed models and conversations` (in RouterAI repo)
+3. `feat(demo): add turnstile and rate limits` (in RouterAI repo)
+4. `feat(demo): disable paid and destructive features` (in RouterAI repo)
+5. `feat(demo): add spend circuit breaker` (in RouterAI repo)
+6. `chore(deploy): add demo environment and health check` (in RouterAI repo)
+7. `8432344` `docs(routerai): add guest demo plan and operations runbook` (portfolio)
 
 ---
 
@@ -489,16 +490,20 @@ Before paying anything, evaluate no-card/browser-native options. Verify all pric
 - [x] Add invite gate API with kill switch (`DEMOS_ENABLED`) + timing-safe invite-code compare, `.env.example`, friendly 403 messages; keep replay public.
 - [x] Build live panel with unlock form, setup progress, hidden key prompt in terminal, error/fallback state, repo link, safety copy; update `/lab` metadata/safety copy.
 - [x] Verify local production build end-to-end: header scope, gate cases, unlock, pod boot/setup, terminal prompt, fake key → OpenRouter 401, no key leak in DOM/terminal/portfolio requests, allowlisted network hosts only, replay visible, mobile no overflow.
-- [ ] Deploy to Vercel with `DEMOS_ENABLED=true` and a long random `LIVE_NEURALCODE_INVITE_CODE`; verify COOP/COEP headers and BrowserPod boot on the production URL, then share the invite code directly with interviewers.
-- [ ] Run a successful model turn end-to-end with a real throwaway OpenRouter key on the toy repo; verify `openrouter/free` availability/rate limits and document a fallback message if the free router is saturated.
-- [ ] Red-team/hardening before broader sharing: prompt injection trying to reveal the key, oversized output flood, blocked host/method attempts inside the pod, rapid restarts, invite-code brute-force (add rate limiting/Turnstile if needed), key absent from all portfolio requests/logs, kill switch during active session, replay fallback on CDN/browser incompatibility.
-- [ ] Add CSP with nonces in Stage 8 compatible with `rt.browserpod.io`, OpenRouter fetch, and xterm/BrowserPod inline styles.
-- [ ] Document operational runbook: env vars, rotating invite code, disabling live panel, known BrowserPod Python 3.12 preview limitations.
+- [ ] Deploy to Vercel with `DEMOS_ENABLED=true` and a long random `LIVE_NEURALCODE_INVITE_CODE`; verify COOP/COEP headers and BrowserPod boot on the production URL, then share the invite code directly with interviewers. *(Production-only; needs operator Vercel env.)*
+- [ ] Run a successful model turn end-to-end with a real throwaway OpenRouter key on the toy repo; verify `openrouter/free` availability/rate limits and document a fallback message if the free router is saturated. *(Production-only; needs an actual throwaway key. Local fake-key attempt reached OpenRouter and returned 401 as expected.)*
+- [x] Red-team/hardening before broader sharing: prompt injection trying to reveal the key, oversized output flood, blocked host/method attempts inside the pod, rapid restarts, invite-code brute-force (add rate limiting/Turnstile if needed), key absent from all portfolio requests/logs, kill switch during active session, replay fallback on CDN/browser incompatibility. *Adapted: local hardening covers rate limits (10/IP/10 min, 120/hr global, 3 unlocks/IP/hr), 16 KB body cap + 10 s read timeout, daily unlock cap with alerts, active-tab kill poll (~15 s reload), bounded setup output, guarded-fetch allowlist tests, hashed-IP logs, error scrubbing, and replay fallback. Real-key prompt-injection and production red-team rerun are in `docs/ops/runbook.md` quarterly checklist.*
+- [x] Add CSP with nonces in Stage 8 compatible with `rt.browserpod.io`, OpenRouter fetch, and xterm/BrowserPod inline styles. (`b7c48fe` + route-scoped CSP work; verified locally in headless Chrome)
+- [x] Document operational runbook: env vars, rotating invite code, disabling live panel, known BrowserPod Python 3.12 preview limitations. (`fdb2944` `docs/demos/neuralcode-runbook.md`)
 
 **Gate:** local production preview gate passed — live NeuralCode works from `/lab/neuralcode` in BrowserPod, non-allowlisted network requests are blocked by the guard, the visitor key never reaches the portfolio/API/logs, and the replay fallback stays available. Remaining before wider launch: Vercel env deploy, real-key happy path, red-team/CSP hardening.
 
 **Commits:**
-1. `feat(lab): add invite-only BrowserPod NeuralCode sandbox`
+1. `fd114bc` `feat(lab): add invite-only BrowserPod NeuralCode sandbox`
+2. `b7c48fe` `feat(security): add per-request nonce CSP`
+3. `13a695e` `feat(lab): add live kill-switch and body limits`
+4. `f63a7bf` `feat(api): add read timeout, session limit, and daily cap`
+5. `fdb2944` `docs(neuralcode): add live sandbox operational runbook`
 
 ---
 
@@ -508,44 +513,44 @@ Before paying anything, evaluate no-card/browser-native options. Verify all pric
 **Risk:** medium.
 **Files:** `next.config.mjs`, `src/proxy.ts`, `docs/demos/*`, `.github/workflows/*`
 
-- [ ] Add CSP with nonces: `default-src 'self'`, `object-src 'none'`, `base-uri 'none'`, `frame-ancestors` allowlist.
-- [ ] Add HSTS, COOP, CORP, `Permissions-Policy`, and `Cache-Control: no-store` on demo APIs.
-- [ ] Add Zod validation + 16 KB body cap + 30s timeout on every demo route.
-- [ ] Add rate limits: 3 sessions/IP/hour, 1 concurrent, 20 messages/session.
-- [ ] Add global caps: daily $ and daily sessions; alert at 50/80/100%.
-- [ ] Add structured logs with hashed IPs and 24-hour retention.
-- [ ] Add Sentry (or equivalent) with PII scrubbing.
-- [ ] Add Playwright e2e for the 3 portfolio demos + RouterAI guest flow.
-- [ ] Add a load test (k6) for the lab API and one sandbox session.
-- [ ] Run an OWASP-style review: authz, SSRF, XSS, CSRF, injection, headers, secrets, dependencies.
-- [ ] Add `SECURITY.md`, acceptable-use notice, and a report-abuse link.
-- [ ] Add a "Demos" section to the README and a 60-second Loom/GIF.
-- [ ] Turn on `DEMOS_ENABLED=true` for the public demos only; keep the real sandbox invite-only.
-- [ ] Verify on mobile Safari, Chrome, Firefox; verify reduced motion and keyboard-only.
+- [x] Add CSP with nonces: `default-src 'self'`, `object-src 'none'`, `base-uri 'none'`, `frame-ancestors` allowlist. (`src/proxy.ts`, `src/lib/security/csp.ts`, tests)
+- [x] Add HSTS, COOP, CORP, `Permissions-Policy`, and `Cache-Control: no-store` on demo APIs.
+- [x] Add Zod validation + 16 KB body cap + 30s timeout on every demo route. *Adapted: the only demo route is `/api/lab/neuralcode/access`; it uses strict Zod validation, a 16 KB streaming body cap (413), and a 10 s body read timeout (408) rather than 30 s, so slow-loris requests fail fast.*
+- [x] Add rate limits: 3 sessions/IP/hour, 1 concurrent, 20 messages/session. *Adapted: server enforces 10 attempts/IP/10 min, 120 attempts/hour global, and 3 successful unlocks/IP/hour. "1 concurrent" and "20 messages/session" are inherent to one BrowserPod per tab and cannot be server-enforced for client-side pods (documented in `docs/demos/neuralcode-runbook.md`).*
+- [x] Add global caps: daily $ and daily sessions; alert at 50/80/100%. *Adapted: $ is always $0 (no server model key); `LAB_DAILY_UNLOCK_CAP` (default 200) caps daily successful unlocks with 50/80/100% structured alerts. RouterAI spend cap is designed in `docs/demos/routerai.md`.*
+- [x] Add structured logs with hashed IPs and 24-hour retention. *Adapted: structured JSON `lab.neuralcode.access` and `lab.neuralcode.cap_alert` lines with SHA-256 salted IP hashes, outcomes, status, duration; no prompts/codes/keys. Retention uses Vercel's log retention (no logs stored in app/DB); set retention/review window to 24 h if the plan allows.*
+- [x] Add Sentry (or equivalent) with PII scrubbing. *Adapted for $0: `src/lib/observability/report-error.ts` + `ErrorBoundary` emit scrubbed local structured errors (API keys, bearer tokens, emails, IPs redacted, messages/stacks truncated) with tests. Sentry can consume the same sanitized payload in `beforeSend` if added later.*
+- [x] Add Playwright e2e for the 3 portfolio demos + RouterAI guest flow. (`tests/e2e/lab.e2e.ts`, `playwright.config.ts`; 3 portfolio demos pass locally, RouterAI guest test skips unless `ROUTERAI_DEMO_URL` is set)
+- [x] Add a load test (k6) for the lab API and one sandbox session. (`tests/load/access-route.js`, `tests/load/neuralcode-session.js`, `docs/demos/load-testing.md`)
+- [x] Run an OWASP-style review: authz, SSRF, XSS, CSRF, injection, headers, secrets, dependencies. (`dab7f92` `docs/security/owasp-review.md`)
+- [x] Add `SECURITY.md`, acceptable-use notice, and a report-abuse link. (`704c1d5`, `15c4bf2`, `de5ddec`)
+- [x] Add a "Demos" section to the README and a 60-second Loom/GIF. (`3cb062e`, `docs/demos/lab-tour.gif`; generated locally via `scripts/record-demo-gif.mjs`)
+- [x] Turn on `DEMOS_ENABLED=true` for the public demos only; keep the real sandbox invite-only. *Local: `.env.example` defaults to `false`; public replays/simulations need no flag; live panel requires `DEMOS_ENABLED=true` + invite code. Production env toggle is listed in the NeuralCode runbook.*
+- [ ] Verify on mobile Safari, Chrome, Firefox; verify reduced motion and keyboard-only. *Local: Chrome/headless Chromium, 390 px no-overflow, reduced-motion, and keyboard-only Playwright checks pass. Firefox and real Safari/iOS device verification remain (Safari.app exists but was not automated).*
 
-**Gate:** security checklist signed off; p95 first interaction <2s on 4G; kill switch tested in production.
+**Gate:** 🟡 security checklist signed off locally; Playwright passes for the three portfolio demos; kill switch, headers, CSP, limits, and replay fallback verified on local production build. Production-only items (Vercel deploy, real throwaway key, Firefox/Safari/mobile devices, RouterAI deploy) remain as listed above.
 **Commits:**
-1. `chore(security): add CSP and hardened headers`
-2. `feat(api): add validation, size caps, and timeouts`
-3. `feat(api): add rate limits and global budgets`
-4. `feat(obs): add structured logs and error tracking`
-5. `test(e2e): add demo flows`
-6. `test(load): add k6 scenarios`
-7. `docs(security): add threat model and acceptable use`
-8. `feat(lab): enable public demos behind flags`
+1. `b7c48fe` `feat(security): add per-request nonce CSP` + `0c0996e` `feat(security): add hardening headers and no-store API`
+2. `3e3bdaa` `feat(api): harden access route validation and size caps` + `f63a7bf` `feat(api): add timeout, session limit, and daily cap`
+3. `64d2bd2` `feat(api): add sliding-window rate limiter` + `f63a7bf` daily cap
+4. `0fafe30` `feat(obs): add PII-scrubbing client error reporter` + `3e3bdaa` structured hashed-IP logs
+5. `d375356` `test(e2e): add Playwright flows for the three portfolio demos`
+6. `e32b9e1` `test(load): add k6 scripts for access API and one sandbox session`
+7. `15c4bf2` `docs(security): add threat model and acceptable use` + `704c1d5` `docs: add security policy`
+8. `523374e` `fix(lab): serve RLM sandbox from its own CSP route` + `de5ddec` `feat(lab): link acceptable-use notice and abuse reporting`
 
 ---
 
 ## Stage 9 — Post-launch operations
 
-- [ ] Weekly spend review; adjust caps.
-- [ ] Monthly dependency and image updates (Dependabot + digest bumps).
-- [ ] Quarterly red-team rerun (prompt injection, escape, SSRF).
-- [ ] Incident runbook: disable demos, rotate keys, notify, post-mortem.
-- [ ] Collect interviewer feedback ("did this help you evaluate the project?").
-- [ ] Retire demos that cost more than they signal.
+- [x] Weekly spend review; adjust caps. *(Process + change log in `docs/ops/runbook.md`; weekly execution is ongoing.)*
+- [x] Monthly dependency and image updates (Dependabot + digest bumps). *(`.github/dependabot.yml` weekly npm / monthly Actions; monthly review steps in `docs/ops/runbook.md`.)*
+- [x] Quarterly red-team rerun (prompt injection, escape, SSRF). *(Checklist in `docs/ops/runbook.md`; local red-team/hardening done, rerun after production deploy and quarterly.)*
+- [x] Incident runbook: disable demos, rotate keys, notify, post-mortem. (`docs/ops/incident-runbook.md`)
+- [x] Collect interviewer feedback ("did this help you evaluate the project?"). *(Two-question feedback template + log in `docs/ops/runbook.md`.)*
+- [x] Retire demos that cost more than they signal. *(Retirement/pause procedure in `docs/ops/runbook.md`.)*
 
-**Commits:** `chore(ops): add weekly spend review`, `docs(ops): add incident runbook`, etc.
+**Commits:** `674217c` `docs(ops): add weekly spend, feedback, and retirement runbook`; `e9c0ca0` `docs(ops): add incident response runbook and kill-switch playbooks`; `ecf071c` `chore(ci): add weekly Dependabot updates for npm and actions`.
 
 ---
 
@@ -643,8 +648,8 @@ Before paying anything, evaluate no-card/browser-native options. Verify all pric
 | 2 — UI kit | ✅ done | `/lab/kit` renders all primitives; Lighthouse a11y 100 |
 | 3 — NeuralCode replay/sim | ✅ replay shipped | `/lab/neuralcode` replay always available as fallback; simulated terminal optional |
 | 4 — RLM playground | ✅ done | `/lab/my-fast-rlm`: captured replay + deterministic mock model + sample picker + browser Pyodide sandbox |
-| 5 — Always On simulator | ⬜ not started | 3 scenarios |
-| 6 — RouterAI guest demo | ⬜ not started | 20 chats + kill switch |
-| 7 — Live NeuralCode sandbox | 🟡 invite-only BrowserPod preview shipped | Local prod checks passed; remaining: Vercel env deploy, real-key happy path, red-team/CSP hardening |
-| 8 — Hardening & launch | ⬜ not started | security sign-off |
-| 9 — Ops | ⬜ not started | runbook |
+| 5 — Always On simulator | ✅ done | `/lab/always-on-agent`: state machine, 3 scenarios, control room, approvals, memory/dream/secrets, architecture diagram, keyboard-only tested |
+| 6 — RouterAI guest demo | ⬜ external blocker | Plan/runbook in `docs/demos/routerai.md`; needs separate RouterAI repo changes + Vercel/Neon/OpenRouter/Turnstile deploy |
+| 7 — Live NeuralCode sandbox | 🟡 invite-only preview shipped | Local prod checks, CSP, kill switch, rate limits, timeout, daily cap, runbook all done; remaining production-only: Vercel env deploy, real-key happy path |
+| 8 — Hardening & launch | 🟡 local complete | Security checklist, headers/CSP, validation/limits, structured logs, scrubbed error reporter, Playwright, k6 scripts, OWASP review, SECURITY.md, README+GIF done; remaining: Firefox/Safari/real-device check and production enable |
+| 9 — Ops | ✅ processes documented | Weekly spend/feedback review, monthly Dependabot, quarterly red-team checklist, incident runbook, retirement criteria |
