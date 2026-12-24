@@ -188,6 +188,26 @@ export const DATA = {
 
   projects: [
     {
+      title: "neural-swarms",
+      href: "https://github.com/theneelbuilds/neural-swarms",
+      dates: "Dec 2026",
+      active: true,
+      description:
+        "A minimal harness that gives birth to swarms of coding agents. Describe a problem, and the neural-swarm-god agent designs a team of agents for it; the harness runs them and records everything they do.",
+      technologies: [
+        "Python",
+      ],
+      links: [
+        {
+          type: "Source",
+          href: "https://github.com/theneelbuilds/neural-swarms",
+          icon: <Icons.github className="size-3" />,
+        },
+      ],
+      image: "/neural_swarms.png",
+      video: "",
+    },
+    {
       title: "my-fast-rlm",
       href: "https://github.com/theneelbuilds/my-fast-rlm",
       dates: "Nov 2026",
