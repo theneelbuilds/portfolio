@@ -55,18 +55,20 @@ export const LAB_DEMOS: readonly LabDemo[] = [
     projectTitle: "my-fast-rlm",
     title: "my-fast-rlm",
     tagline: "Recursive Language Models with a visible REPL and budget",
-    status: "coming soon",
-    plannedFormat: "Trace replay + browser-side Python sandbox",
+    status: "simulation",
+    plannedFormat:
+      "Captured trace replay + deterministic mock model + browser Python sandbox",
     summary:
       "A lightweight Recursive Language Model framework. An LLM writes Python in a REPL, spawns subagents, and keeps subagent output outside its own context window.",
     whatToTry: [
-      "Watch a long document get split across recursive subagents",
-      "Inspect a REPL cell and its output",
-      "See depth, calls, token, and dollar budgets move",
+      "Step through a captured run across two subagents",
+      "Switch samples or paste your own text to run the mock model",
+      "Run Python cells in the browser Pyodide sandbox",
     ],
-    runtime: "Python 3.11+ · Deno 2 · Pyodide · OpenAI-compatible API",
+    runtime:
+      "Python 3.11+ · Deno 2 locally · Pyodide + deterministic mock model in the browser",
     safetyNote:
-      "The trace player is static. Python cells run in a sandboxed browser iframe with no network access, and nothing you paste leaves your device.",
+      "The captured trace is playback only. Other samples use a deterministic mock model with no network calls, and Python cells run in a sandboxed browser iframe with network APIs disabled; nothing you paste leaves your device.",
     githubUrl: "https://github.com/theneelbuilds/my-fast-rlm",
     demoHref: "/lab/my-fast-rlm",
     localCommands: [
