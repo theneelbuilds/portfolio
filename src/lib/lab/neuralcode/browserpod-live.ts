@@ -336,15 +336,15 @@ export async function startBrowserPodSession(
 
   callbacks.onPhase("installing-deps");
   const decoder = new TextDecoder();
-  let pending = "";
+  const pendingRef = { value: "" };
   let logTail = "";
   let bootstrapError: string | null = null;
 
   const consumeText = (text: string) => {
     logTail = (logTail + text).slice(-3000);
-    pending += text;
-    const lines = pending.split(/\r\n|\r|\n/);
-    pending = lines.pop() ?? "";
+    pendingRef.value = (pendingRef.value + text).slice(-16_384);
+    const lines = pendingRef.value.split(/\r\n|\r|\n/);
+    pendingRef.value = lines.pop() ?? "";
     for (const rawLine of lines) {
       const line = stripAnsi(rawLine).trim();
       if (line.startsWith("@@NC_STEP@@")) {
