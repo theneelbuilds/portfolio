@@ -84,8 +84,9 @@ export const LAB_DEMOS: readonly LabDemo[] = [
     projectTitle: "Always On Agent",
     title: "Always On Agent",
     tagline: "An always-on personal agent, shown as a control room",
-    status: "coming soon",
-    plannedFormat: "Interactive simulation",
+    status: "simulation",
+    plannedFormat:
+      "Interactive control-room simulator with scripted scenarios and fake clock",
     summary:
       "A self-hosted personal agent built around an inbox, timers, memory, approvals, and an outbox, with Claude Code or OpenCode as the pluggable brain.",
     whatToTry: [
@@ -93,9 +94,10 @@ export const LAB_DEMOS: readonly LabDemo[] = [
       "Schedule a reminder and watch the timer fire",
       "Approve or deny a git push from the approval queue",
     ],
-    runtime: "Python · SQLite · Docker · Telegram · MCP",
+    runtime:
+      "Simulated in browser · real stack: Python · SQLite · Docker · Telegram · MCP",
     safetyNote:
-      "Simulation only. No real Telegram bot, container, Tailscale network, or credentials are exposed to visitors.",
+      "Simulation only. No real Telegram bot, container, Tailscale network, MCP server, or credentials are exposed. State and approvals run locally in your browser, and secrets are redacted placeholders.",
     githubUrl: "https://github.com/theneelbuilds/always-on-agent",
     demoHref: "/lab/always-on-agent",
     localCommands: [
