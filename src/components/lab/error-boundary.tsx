@@ -1,7 +1,8 @@
 "use client";
 
-import { Component, type ReactNode } from "react";
+import { Component, type ErrorInfo, type ReactNode } from "react";
 import { DemoErrorState } from "@/components/lab/demo-error-state";
+import { reportClientError } from "@/lib/observability/report-error";
 
 interface DemoErrorBoundaryProps {
   children: ReactNode;
@@ -21,6 +22,10 @@ export class DemoErrorBoundary extends Component<
 
   static getDerivedStateFromError(): DemoErrorBoundaryState {
     return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    reportClientError("DemoErrorBoundary", error, info.componentStack);
   }
 
   handleReset = () => {
