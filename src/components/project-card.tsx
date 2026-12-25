@@ -118,7 +118,9 @@ export function ProjectCard({
           <div className="flex flex-col gap-1">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="font-semibold">{title}</h3>
-              {demo && <DemoStatusBadge status={demo.status} />}
+              {demo?.status === "live" && (
+                <DemoStatusBadge status={demo.status} />
+              )}
             </div>
             <time className="text-xs text-muted-foreground">{dates}</time>
           </div>

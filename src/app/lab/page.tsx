@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
 import { DemoStatusBadge } from "@/components/lab/demo-status-badge";
 import { LabLink } from "@/components/lab/lab-link";
 import { LAB_DEMOS } from "@/data/lab";
@@ -61,34 +61,6 @@ export default function LabPage() {
                 className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
                 aria-hidden
               />
-            </div>
-
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              {demo.summary}
-            </p>
-
-            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="size-3.5" aria-hidden />
-                {demo.plannedFormat}
-              </span>
-              <span>{demo.runtime}</span>
-            </div>
-
-            <div className="mt-4">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                What to try
-              </p>
-              <ul className="mt-1.5 grid gap-1 text-xs text-muted-foreground sm:grid-cols-3 sm:gap-3">
-                {demo.whatToTry.map((item) => (
-                  <li key={item} className="flex gap-1.5">
-                    <span className="text-foreground" aria-hidden>
-                      ›
-                    </span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
             </div>
           </LabLink>
         ))}

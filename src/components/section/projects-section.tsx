@@ -1,9 +1,13 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import BlurFade from "@/components/magicui/blur-fade";
 import { ProjectCard } from "@/components/project-card";
+import { Button } from "@/components/ui/button";
 import { getLabDemoForProject } from "@/data/lab";
 import { DATA } from "@/data/resume";
 
 const BLUR_FADE_DELAY = 0.04;
+const FEATURED_PROJECT_COUNT = 4;
 
 export default function ProjectsSection() {
     return (
@@ -33,7 +37,7 @@ export default function ProjectsSection() {
                     </div>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 max-w-[800px] mx-auto auto-rows-fr">
-                    {DATA.projects.map((project, id) => {
+                    {DATA.projects.slice(0, FEATURED_PROJECT_COUNT).map((project, id) => {
                         const demo = getLabDemoForProject(project.title);
                         return (
                             <BlurFade
@@ -59,6 +63,14 @@ export default function ProjectsSection() {
                             </BlurFade>
                         );
                     })}
+                </div>
+                <div className="flex justify-center">
+                    <Button variant="outline" asChild>
+                        <Link href="/projects">
+                            See more projects
+                            <ArrowRight className="size-3.5" aria-hidden />
+                        </Link>
+                    </Button>
                 </div>
             </div>
         </section>
