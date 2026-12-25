@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import BlurFade from "@/components/magicui/blur-fade";
 import { getProjects, projectPath } from "@/lib/projects";
 
@@ -72,19 +71,6 @@ export default function ProjectsPage() {
                   aria-hidden
                 />
               </div>
-              {project.technologies.length > 0 && (
-                <div className="flex flex-wrap gap-1">
-                  {project.technologies.map((technology) => (
-                    <Badge
-                      key={technology}
-                      variant="outline"
-                      className="text-[11px] font-medium"
-                    >
-                      {technology}
-                    </Badge>
-                  ))}
-                </div>
-              )}
             </Link>
           </BlurFade>
         ))}

@@ -208,6 +208,38 @@ export const DATA = {
       video: "",
     },
     {
+      title: "Always On Agent",
+      href: "https://github.com/theneelbuilds/always-on-agent",
+      dates: "Dec 2026",
+      active: true,
+      description:
+        "A self-hosted, always-on personal AI agent with persistent memory, scheduled execution, Telegram integration, MCP tools, and human-in-the-loop approvals. Supports Claude Code and OpenCode as pluggable agent engines.",
+      technologies: [
+        "Python",
+        "SQLite",
+        "Docker",
+        "MCP",
+        "Telegram Bot API",
+        "Tailscale",
+        "Claude Code",
+        "OpenCode",
+      ],
+      links: [
+        {
+          type: "Source",
+          href: "https://github.com/theneelbuilds/always-on-agent",
+          icon: <Icons.github className="size-3" />,
+        },
+        // {
+        //   type: "Website",
+        //   href: "https://visionagentapp.streamlit.app/",
+        //   icon: <Icons.globe className="size-3" />,
+        // },
+      ],
+      image: "/always-on-agent.png",
+      video: "",
+    },
+    {
       title: "my-fast-rlm",
       href: "https://github.com/theneelbuilds/my-fast-rlm",
       dates: "Nov 2026",
@@ -280,38 +312,6 @@ export const DATA = {
         },
       ],
       image: "/RouterAI.png",
-      video: "",
-    },
-    {
-      title: "Always On Agent",
-      href: "https://github.com/theneelbuilds/always-on-agent",
-      dates: "Dec 2026",
-      active: true,
-      description:
-        "A self-hosted, always-on personal AI agent with persistent memory, scheduled execution, Telegram integration, MCP tools, and human-in-the-loop approvals. Supports Claude Code and OpenCode as pluggable agent engines.",
-      technologies: [
-        "Python",
-        "SQLite",
-        "Docker",
-        "MCP",
-        "Telegram Bot API",
-        "Tailscale",
-        "Claude Code",
-        "OpenCode",
-      ],
-      links: [
-        {
-          type: "Source",
-          href: "https://github.com/theneelbuilds/always-on-agent",
-          icon: <Icons.github className="size-3" />,
-        },
-        // {
-        //   type: "Website",
-        //   href: "https://visionagentapp.streamlit.app/",
-        //   icon: <Icons.globe className="size-3" />,
-        // },
-      ],
-      image: "/always-on-agent.png",
       video: "",
     },
   ],

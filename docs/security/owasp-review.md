@@ -77,7 +77,9 @@ for its controls and remaining deploy steps.
   static blog JSON-LD, which escapes `<`).
 - `src/proxy.ts` issues a per-request nonce CSP:
   `default-src 'self'; script-src 'self' 'nonce-…' 'strict-dynamic'
-  'wasm-unsafe-eval' https://rt.browserpod.io; style-src 'self'
+  'wasm-unsafe-eval' https://rt.browserpod.io` (plus `'unsafe-eval'` only
+  when `NODE_ENV=development`, for React dev debugging; never in production);
+  `style-src 'self'
   'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:;
   connect-src 'self' (+ live-sandbox hosts only on /lab/neuralcode);
   worker-src 'self' blob: (+ rt.browserpod.io on live route); child-src 'self'

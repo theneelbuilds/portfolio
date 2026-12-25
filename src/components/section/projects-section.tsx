@@ -5,6 +5,7 @@ import { ProjectCard } from "@/components/project-card";
 import { Button } from "@/components/ui/button";
 import { getLabDemoForProject } from "@/data/lab";
 import { DATA } from "@/data/resume";
+import { projectPath } from "@/lib/projects";
 
 const BLUR_FADE_DELAY = 0.04;
 const FEATURED_PROJECT_COUNT = 4;
@@ -46,7 +47,7 @@ export default function ProjectsSection() {
                                 className="h-full"
                             >
                                 <ProjectCard
-                                    href={project.href}
+                                    detailHref={projectPath(project.title)}
                                     title={project.title}
                                     description={project.description}
                                     dates={project.dates}

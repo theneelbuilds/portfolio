@@ -22,6 +22,9 @@ export function buildCsp(options: CspOptions): string {
     `'nonce-${nonce}'`,
     "'strict-dynamic'",
     "'wasm-unsafe-eval'",
+    // React development mode uses eval() for debugging features such as
+    // reconstructing callstacks. Production and test builds stay strict.
+    ...(process.env.NODE_ENV === "development" ? ["'unsafe-eval'"] : []),
     // Fallback for browsers without strict-dynamic support. Also the source
     // the BrowserPod runtime module is dynamically imported from.
     "https://rt.browserpod.io",
