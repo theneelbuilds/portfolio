@@ -11,6 +11,8 @@ import {
   Github,
   Globe,
 } from "lucide-react";
+import BlurFade from "@/components/magicui/blur-fade";
+import BlurFadeText from "@/components/magicui/blur-fade-text";
 import { DemoStatusBadge } from "@/components/lab/demo-status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,6 +23,8 @@ import {
   getProjects,
   projectSlug,
 } from "@/lib/projects";
+
+const BLUR_FADE_DELAY = 0.04;
 
 export const dynamicParams = false;
 
@@ -61,64 +65,83 @@ export default async function ProjectPage({
 
   return (
     <main className="flex flex-col gap-8">
-      <Link
-        href="/projects"
-        className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft className="size-3.5" aria-hidden />
-        All projects
-      </Link>
+      <BlurFade delay={BLUR_FADE_DELAY}>
+        <Link
+          href="/projects"
+          className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="size-3.5" aria-hidden />
+          All projects
+        </Link>
+      </BlurFade>
 
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl">
-            {project.title}
+            <BlurFadeText
+              delay={BLUR_FADE_DELAY}
+              className="text-3xl font-bold tracking-tighter sm:text-4xl"
+              yOffset={8}
+              text={project.title}
+            />
           </h1>
           {demo?.status === "live" && (
-            <DemoStatusBadge status={demo.status} />
+            <BlurFade delay={BLUR_FADE_DELAY * 2}>
+              <DemoStatusBadge status={demo.status} />
+            </BlurFade>
           )}
         </div>
-        <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          <Calendar className="size-3.5" aria-hidden />
-          {project.dates}
-        </p>
+        <BlurFade delay={BLUR_FADE_DELAY * 2}>
+          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <Calendar className="size-3.5" aria-hidden />
+            {project.dates}
+          </p>
+        </BlurFade>
       </header>
 
       {project.image && (
-        <div className="overflow-hidden rounded-xl border border-border bg-muted">
-          <img
-            src={project.image}
-            alt={`${project.title} project preview`}
-            className="w-full object-cover"
-          />
-        </div>
+        <BlurFade delay={BLUR_FADE_DELAY * 3}>
+          <div className="overflow-hidden rounded-xl border border-border bg-muted">
+            <img
+              src={project.image}
+              alt={`${project.title} project preview`}
+              className="w-full object-cover"
+            />
+          </div>
+        </BlurFade>
       )}
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-          About
-        </h2>
-        <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-          {project.description}
-        </p>
-      </section>
+      <BlurFade delay={BLUR_FADE_DELAY * 4}>
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            About
+          </h2>
+          <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+            {project.description}
+          </p>
+        </section>
+      </BlurFade>
 
       {projectPointers.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Project pointers
-          </h2>
+          <BlurFade delay={BLUR_FADE_DELAY * 5}>
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              Project pointers
+            </h2>
+          </BlurFade>
           <ul className="grid ">
-            {projectPointers.map((feature) => (
-              <li
-                key={feature}
-                className="flex items-start gap-2 text-sm text-muted-foreground"
-              >
-                <Check
-                  className="mt-0.5 size-4 shrink-0 text-foreground"
-                  aria-hidden
-                />
-                {feature}
+            {projectPointers.map((feature, id) => (
+              <li key={feature}>
+                <BlurFade
+                  delay={BLUR_FADE_DELAY * 6 + id * 0.05}
+                  className="flex items-start gap-2 text-sm text-muted-foreground"
+                >
+                  <Check
+                    className="mt-0.5 size-4 shrink-0 text-foreground"
+                    aria-hidden
+                  />
+                  {feature}
+                </BlurFade>
               </li>
             ))}
           </ul>
@@ -133,20 +156,24 @@ export default async function ProjectPage({
 
           {pointers.length > 0 && (
             <div className="flex flex-col gap-2">
-              <h3 className="text-xs font-medium text-muted-foreground">
-                What to try
-              </h3>
+              <BlurFade delay={BLUR_FADE_DELAY * 7}>
+                <h3 className="text-xs font-medium text-muted-foreground">
+                  What to try
+                </h3>
+              </BlurFade>
               <ul className="grid gap-2">
-                {pointers.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-2 text-sm text-muted-foreground"
-                  >
-                    <Check
-                      className="mt-0.5 size-4 shrink-0 text-foreground"
-                      aria-hidden
-                    />
-                    {item}
+                {pointers.map((item, id) => (
+                  <li key={item}>
+                    <BlurFade
+                      delay={BLUR_FADE_DELAY * 8 + id * 0.05}
+                      className="flex items-start gap-2 text-sm text-muted-foreground"
+                    >
+                      <Check
+                        className="mt-0.5 size-4 shrink-0 text-foreground"
+                        aria-hidden
+                      />
+                      {item}
+                    </BlurFade>
                   </li>
                 ))}
               </ul>
@@ -157,25 +184,34 @@ export default async function ProjectPage({
 
       {project.technologies.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h3 className="text-xs font-medium text-muted-foreground">
-            Technologies
-          </h3>
+          <BlurFade delay={BLUR_FADE_DELAY * 9}>
+            <h3 className="text-xs font-medium text-muted-foreground">
+              Technologies
+            </h3>
+          </BlurFade>
           <div className="flex flex-wrap gap-1.5">
-            {project.technologies.map((technology) => (
-              <Badge
+            {project.technologies.map((technology, id) => (
+              <BlurFade
                 key={technology}
-                variant="outline"
-                className="text-[11px] font-medium"
+                delay={BLUR_FADE_DELAY * 10 + id * 0.05}
               >
-                {technology}
-              </Badge>
+                <Badge
+                  variant="outline"
+                  className="text-[11px] font-medium"
+                >
+                  {technology}
+                </Badge>
+              </BlurFade>
             ))}
           </div>
         </div>
       )}
 
       {(source || websites.length > 0 || demo?.status === "live") && (
-        <div className="flex flex-wrap gap-2">
+        <BlurFade
+          delay={BLUR_FADE_DELAY * 12}
+          className="flex flex-wrap gap-2"
+        >
           {source && (
             <Button asChild>
               <Link
@@ -210,7 +246,7 @@ export default async function ProjectPage({
               </Link>
             </Button>
           )}
-        </div>
+        </BlurFade>
       )}
     </main>
   );
