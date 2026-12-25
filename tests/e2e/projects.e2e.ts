@@ -50,6 +50,13 @@ test.describe("Projects index", () => {
       await expect(link).toContainText(project.title);
       await expect(link).toContainText(project.description);
     }
+
+    await expect(
+      page.getByRole("heading", { name: "Key features" }),
+    ).toHaveCount(PROJECTS.length);
+    await expect(
+      page.getByText("Terminal-first AI coding agent built from scratch."),
+    ).toBeVisible();
   });
 
   test("clicking a project opens its detail page", async ({ page }) => {

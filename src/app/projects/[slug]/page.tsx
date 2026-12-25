@@ -56,6 +56,7 @@ export default async function ProjectPage({
 
   const demo = getLabDemoForProject(project.title);
   const { source, websites } = getProjectLinks(project);
+  const projectPointers = demo?.projectPointers ?? [];
   const pointers = demo?.whatToTry ?? [];
 
   return (
@@ -102,29 +103,34 @@ export default async function ProjectPage({
         </p>
       </section>
 
-      {(project.technologies.length > 0 || pointers.length > 0) && (
-        <section className="flex flex-col gap-4">
+      {projectPointers.length > 0 && (
+        <section className="flex flex-col gap-2">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             Project pointers
           </h2>
-          {project.technologies.length > 0 && (
-            <div className="flex flex-col gap-2">
-              <h3 className="text-xs font-medium text-muted-foreground">
-                Technologies
-              </h3>
-              <div className="flex flex-wrap gap-1.5">
-                {project.technologies.map((technology) => (
-                  <Badge
-                    key={technology}
-                    variant="outline"
-                    className="text-[11px] font-medium"
-                  >
-                    {technology}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-          )}
+          <ul className="grid ">
+            {projectPointers.map((feature) => (
+              <li
+                key={feature}
+                className="flex items-start gap-2 text-sm text-muted-foreground"
+              >
+                <Check
+                  className="mt-0.5 size-4 shrink-0 text-foreground"
+                  aria-hidden
+                />
+                {feature}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {(project.technologies.length > 0 || pointers.length > 0) && (
+        <section className="flex flex-col gap-4">
+          {/*<h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            Project pointers
+          </h2>*/}
+
           {pointers.length > 0 && (
             <div className="flex flex-col gap-2">
               <h3 className="text-xs font-medium text-muted-foreground">
@@ -149,7 +155,26 @@ export default async function ProjectPage({
         </section>
       )}
 
-      {(source || websites.length > 0 || demo) && (
+      {project.technologies.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <h3 className="text-xs font-medium text-muted-foreground">
+            Technologies
+          </h3>
+          <div className="flex flex-wrap gap-1.5">
+            {project.technologies.map((technology) => (
+              <Badge
+                key={technology}
+                variant="outline"
+                className="text-[11px] font-medium"
+              >
+                {technology}
+              </Badge>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {(source || websites.length > 0 || demo?.status === "live") && (
         <div className="flex flex-wrap gap-2">
           {source && (
             <Button asChild>
@@ -177,7 +202,7 @@ export default async function ProjectPage({
               </Link>
             </Button>
           ))}
-          {demo && (
+          {demo?.status === "live" && (
             <Button variant="outline" asChild>
               <Link href={demo.demoHref}>
                 Open in Lab

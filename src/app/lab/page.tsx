@@ -12,6 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default function LabPage() {
+  const liveDemos = LAB_DEMOS.filter((demo) => demo.status === "live");
+
   return (
     <main className="flex flex-col gap-10">
       <div className="flex flex-col gap-4">
@@ -43,7 +45,7 @@ export default function LabPage() {
       </div>
 
       <div className="flex flex-col gap-4">
-        {LAB_DEMOS.map((demo) => (
+        {liveDemos.map((demo) => (
           <LabLink
             key={demo.slug}
             href={demo.demoHref}

@@ -195,7 +195,7 @@ export const DATA = {
       description:
         "A minimal harness that gives birth to swarms of coding agents. Describe a problem, and the neural-swarm-god agent designs a team of agents for it; the harness runs them and records everything they do.",
       technologies: [
-        "Python",
+        "Python", "YAML", "MCP", "ACP"
       ],
       links: [
         {
@@ -294,7 +294,7 @@ export const DATA = {
         "SQLite",
         "Docker",
         "MCP",
-        "Telegram",
+        "Telegram Bot API",
         "Tailscale",
         "Claude Code",
         "OpenCode",

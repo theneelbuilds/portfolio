@@ -10,6 +10,7 @@ export interface LabDemo {
   status: DemoStatus;
   plannedFormat: string;
   summary: string;
+  projectPointers: readonly string[];
   whatToTry: readonly string[];
   runtime: string;
   safetyNote: string;
@@ -31,10 +32,18 @@ export const LAB_DEMOS: readonly LabDemo[] = [
     plannedFormat: "Local CLI — no browser sandbox yet",
     summary:
       "A minimal harness that gives birth to swarms of coding agents. Describe a problem, and the neural-swarm-god agent designs a team of agents for it; the harness launches them, enforces messaging, folder and token rules, and records everything they do.",
+    projectPointers: [
+      "Dynamic multi-agent orchestration with specialized coding agents.",
+      "YAML-based swarm configuration for roles, permissions, communication and token budgets.",
+      "Inter-agent messaging with sleeping and wake-up mechanisms.",
+      "Permission enforcement for agent communication and file access.",
+      "Live dashboard for monitoring agent activity, tool calls, messages and execution history.",
+      "Persistent run history with event logging and replay.",
+    ],
     whatToTry: [
-      "Ask a coding agent to design a swarm for a problem and validate the YAML",
-      "Launch agents that coordinate through messages and shared folders",
-      "Watch a run live in the local dashboard at http://localhost:8642",
+      "Ask an AI coding agent to design and launch a swarm.",
+      "Run multiple agents to implement and review a feature.",
+      "Watch agent communication and execution live in the dashboard.",
       "Budget each agent and the whole swarm with token limits",
     ],
     runtime:
@@ -59,9 +68,22 @@ export const LAB_DEMOS: readonly LabDemo[] = [
     plannedFormat: "Invite-only live BrowserPod sandbox",
     summary:
       "A minimal terminal-first coding agent written in Python. It runs shell commands, reads and edits files, tracks a todo plan, and asks permission before risky actions.",
+    projectPointers: [
+      "Terminal-first AI coding agent built from scratch.",
+      "ReAct-style agent loop with shell and file operation tools.",
+      "Configurable support for OpenRouter, OpenAI, and local model endpoints.",
+      "Tool permission system with user approval for risky operations.",
+      "OS-level shell sandboxing using macOS Seatbelt and Linux Bubblewrap.",
+      "Subagents for parallel codebase exploration.",
+      "Skills support through .agents/skills.",
+      "Persistent chat sessions with rewind and context compaction.",
+      "Task planning with integrated todo tracking.",
+    ],
     whatToTry: [
       "Ask it to fix the failing test in coupon.py",
-      "Watch it run pytest and edit the file",
+      "Ask the agent to explore and modify a codebase.",
+      "Delegate codebase exploration to subagents.",
+      "Create and execute multi-step coding tasks.",
       "Review its diff and permission prompts",
     ],
     runtime:
@@ -87,11 +109,22 @@ export const LAB_DEMOS: readonly LabDemo[] = [
     plannedFormat: "Local CLI — no browser sandbox yet",
     summary:
       "A lightweight Recursive Language Model framework. An LLM writes Python in a persistent REPL, spawns subagents, and keeps subagent output outside its own context window while tracking depth, call, token, and dollar budgets.",
+    projectPointers: [
+      "Recursive Language Model (RLM) implementation for processing arbitrarily long prompts.",
+      "REPL-based reasoning with Python code execution.",
+      "Recursive sub-agent spawning for breaking complex tasks into smaller subtasks.",
+      "Custom Python tools and MCP integration.",
+      "Resumable sessions with persistent context.",
+      "Configurable limits for recursion depth, model calls, token usage, and cost.",
+      "Support for OpenAI-compatible APIs, local models, and coding agents.",
+      "Structured JSONL execution logs with an interactive TUI viewer.",
+    ],
     whatToTry: [
-      "Watch a model decompose a long document through recursive Python cells",
-      "Spawn subagents that return compact variables instead of full transcripts",
-      "Cap runs with depth, call, token, and cost budgets",
-      "Inspect the JSONL trace and resume sessions with custom tools or MCP",
+      'Start with `uv run fast-rlm "Generate 50 fruits and count number of r"`, then add `--input-file reviews.json` to aggregate a long file.',
+      "Follow up in a saved session with `--session-dir runs --session-id demo` and check that earlier REPL variables are reused.",
+      "Step through the run's JSONL trace with `fast-rlm-log logs/run_xxx.jsonl --tui`.",
+      "Point `RLM_MODEL_BASE_URL` at a local OpenAI-compatible server and rerun with `-q` for pipeable output.",
+      "Cap a run with `--max-depth 1 --max-global-calls 5` to see the budget stop it early.",
     ],
     runtime: "Python 3.11+ · Deno 2 · optional Bun for the TUI",
     safetyNote:
@@ -115,11 +148,20 @@ export const LAB_DEMOS: readonly LabDemo[] = [
     plannedFormat: "Local self-hosted stack — no browser sandbox yet",
     summary:
       "A self-hosted personal agent that routes Telegram or terminal messages through a SQLite inbox, a worker, and an outbox. It supports timers, approvals, persistent memory, a nightly memory consolidation job, and pluggable Claude Code or OpenCode execution.",
+    projectPointers: [
+      "Persistent AI agent with long-term memory across sessions.",
+      "Telegram integration for remote interaction and task execution.",
+      "Scheduled tasks and background agent execution.",
+      "Tool-based agent capable of interacting with external services.",
+      "Human-in-the-loop approval for sensitive actions.",
+      "Memory management and context retrieval across conversations.",
+      "Autonomous task execution with configurable permissions.",
+    ],
     whatToTry: [
-      "Send a Telegram or terminal message through the inbox → worker → outbox flow",
-      "Schedule timers and cron jobs that trigger agent runs",
-      "Approve or deny risky actions like git pushes and deploys",
-      "Inspect memory files, nightly consolidation, and redacted secrets",
+      "Interact with the agent through Telegram.",
+      "Give it tasks to execute in the background.",
+      "Schedule recurring tasks and automated routines.",
+      "Test memory retention across separate conversations.",
     ],
     runtime: "Python · SQLite · Docker · Telegram · MCP",
     safetyNote:
@@ -143,10 +185,20 @@ export const LAB_DEMOS: readonly LabDemo[] = [
     plannedFormat: "Hosted guest demo (invite-only)",
     summary:
       "An open-source AI chat application that routes prompts to multiple LLM providers through one interface, with authentication, saved conversations, and a modern UI.",
+    projectPointers: [
+      "Unified API gateway for accessing multiple LLM providers.",
+      "Intelligent model routing across different providers.",
+      "Automatic failover when providers encounter errors or rate limits.",
+      "Retry mechanisms with configurable handling for transient failures.",
+      "Normalized responses across providers using the OpenAI API format.",
+      "Extensible provider architecture for integrating new LLM services.",
+      "Support for cloud and local model providers, including Ollama.",
+    ],
     whatToTry: [
-      "Pick a model and send a prompt",
-      "Switch models without signing up",
-      "See a streamed answer with no account",
+      "Connect multiple LLM providers through one API endpoint.",
+      "Switch models without changing application code.",
+      "Test automatic failover between providers.",
+      "Use a unified interface for chat completions, embeddings, and model listing.",
     ],
     runtime: "Next.js · TypeScript · tRPC · Prisma · PostgreSQL",
     safetyNote:
